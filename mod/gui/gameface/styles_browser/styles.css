@@ -1,0 +1,742 @@
+/* WoT Styles Browser - Panel-sized Wulf Window overlay (right side)
+   Gameface-compatible: no CSS variables, no hsl(), no backdrop-filter, no :not() */
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 420px;
+    height: 1080px;
+    background: transparent;
+    overflow: hidden;
+}
+
+#styles-browser {
+    position: relative;
+    width: 420px;
+    height: 1080px;
+    /* Warm translucent grey, as in the game's own side lists. */
+    background: linear-gradient(180deg, rgba(64, 62, 58, 0.93) 0%, rgba(42, 41, 38, 0.95) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.35);
+    font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
+    color: #ece9df;
+    font-size: 14px;
+    line-height: 1.4;
+    box-sizing: border-box;
+}
+
+#styles-browser * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+#styles-browser .panel-header {
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+#styles-browser .header-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+#styles-browser h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #f2efe6;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 0;
+    padding: 0;
+}
+
+#styles-browser .btn-close {
+    width: 28px;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 1px;
+    color: #c9c6bc;
+    font-size: 18px;
+    line-height: 26px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#styles-browser .btn-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #ffffff;
+}
+
+#styles-browser .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#styles-browser .input-wrap {
+    position: relative;
+}
+
+#styles-browser .input-label {
+    position: absolute;
+    left: 11px;
+    top: 8px;
+    color: #8f8c84;
+    font-size: 13px;
+    pointer-events: none;
+}
+
+#styles-browser .search-input {
+    width: 100%;
+    padding: 7px 10px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 1px;
+    color: #f2efe6;
+    font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    outline: none;
+}
+
+#styles-browser .search-input:focus {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+#styles-browser .filters {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+#styles-browser .filter-btn {
+    padding: 5px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 1px;
+    color: #b9b6ad;
+    font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+}
+
+#styles-browser .filter-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+}
+
+#styles-browser .filter-btn.active {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #ffffff;
+}
+
+#styles-browser .styles-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 18px 10px 12px;
+}
+
+/* The list's scrollbar, as on the game's own lists: a thin track with a
+   wider thumb. It sits in the list's right margin and is shown only when
+   the list is longer than its box. */
+#styles-browser .list-scroll {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 18px;
+    height: 0;
+    display: none;
+    cursor: pointer;
+    z-index: 5;
+}
+
+#styles-browser .list-scroll-track {
+    position: absolute;
+    left: 8px;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+#styles-browser .list-scroll-thumb {
+    position: absolute;
+    left: 7px;
+    top: 0;
+    width: 4px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.34);
+}
+
+#styles-browser .list-scroll:hover .list-scroll-thumb,
+#styles-browser .list-scroll.dragging .list-scroll-thumb {
+    background: rgba(255, 255, 255, 0.62);
+}
+
+#styles-browser .style-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 1px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    overflow: hidden;
+    min-height: 60px;
+}
+
+#styles-browser .style-card .card-thumb,
+#styles-browser .style-card .card-overlay {
+    border-radius: 0;
+}
+
+#styles-browser .style-card:hover {
+    border-color: rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+#styles-browser .style-card.applied {
+    border: 1px solid rgba(252, 210, 139, 0.55);
+    overflow: visible;
+    margin-top: 12px;
+}
+
+#styles-browser .style-card.selected {
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.12);
+}
+
+#styles-browser .card-thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 132px;
+    /* As tall as the row; the picture is cropped at the sides, not squashed. */
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+}
+
+#styles-browser .card-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 133px;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(55, 53, 50, 0) 45%, rgba(55, 53, 50, 1) 100%);
+}
+
+/* "3D" on the picture's corner. */
+#styles-browser .thumb-tag {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    z-index: 2;
+    padding: 1px 5px;
+    background: rgba(18, 28, 40, 0.82);
+    border: 1px solid rgba(156, 196, 238, 0.55);
+    color: #b9d8f6;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 14px;
+}
+
+/* Gold edge: a style made for the current tank. */
+#styles-browser .specific-edge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: #fcd28b;
+    z-index: 2;
+}
+
+#styles-browser .style-card.specific .thumb-tag {
+    left: 8px;
+}
+
+/* Headings between the styles for this tank and the rest. */
+#styles-browser .list-section {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin: 4px 0 8px 0;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* The tank's name as the game's vehicle lists write it: the game font,
+   regular weight, in its own capitals. */
+#styles-browser .list-section-title {
+    font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 22px;
+    color: #fcd28b;
+}
+
+/* "ALL STYLES", as the game's list headings such as "ALL VEHICLES". */
+#styles-browser .section-all .list-section-title {
+    font-weight: 700;
+    color: #aeaba2;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#styles-browser .list-section-count {
+    margin-left: 8px;
+    font-size: 13px;
+    line-height: 22px;
+    color: #9a978f;
+}
+
+#styles-browser .card-content {
+    position: relative;
+    z-index: 1;
+    padding: 8px 12px 8px 142px;
+}
+
+#styles-browser .applied-marker {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    width: 80px;
+    height: 80px;
+    margin-left: -40px;
+    pointer-events: none;
+    z-index: 3;
+}
+
+#styles-browser .applied-hit {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    z-index: 4;
+}
+
+#styles-browser .tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: none;
+    max-width: 250px;
+    padding: 6px 10px;
+    background: rgba(20, 20, 18, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 1px;
+    color: #ece9df;
+    font-size: 12px;
+    line-height: 1.35;
+    pointer-events: none;
+    z-index: 50;
+}
+
+#styles-browser .card-icons {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    z-index: 2;
+}
+
+#styles-browser .icon-warning {
+    width: 21px;
+    height: 18px;
+}
+
+#styles-browser .owned-count {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    color: #c9c6bc;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 1px 6px 1px 4px;
+    border-radius: 1px;
+}
+
+#styles-browser .icon-garage {
+    width: 20px;
+    height: 16px;
+}
+
+#styles-browser .icon-close {
+    width: 24px;
+    height: 24px;
+}
+
+#styles-browser .icon-editable {
+    width: 16px;
+    height: 16px;
+}
+
+#styles-browser .style-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #f2efe6;
+    margin-bottom: 5px;
+    padding-right: 58px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#styles-browser .style-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    margin-bottom: 3px;
+    flex-wrap: wrap;
+}
+
+#styles-browser .style-season {
+    color: #9a978f;
+}
+
+#styles-browser .style-badge {
+    padding: 1px 6px;
+    border-radius: 1px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+#styles-browser .badge-owned {
+    background: rgba(142, 200, 90, 0.12);
+    color: #a5d27a;
+}
+
+#styles-browser .badge-applied {
+    background: rgba(252, 210, 139, 0.12);
+    color: #fcd28b;
+}
+
+#styles-browser .badge-historical {
+    background: rgba(255, 255, 255, 0.12);
+    color: #b9b6ad;
+}
+
+#styles-browser .badge-fictional {
+    background: rgba(226, 120, 176, 0.12);
+    color: #e9a0c6;
+}
+
+#styles-browser .badge-nonhist {
+    background: rgba(238, 140, 60, 0.12);
+    color: #f0a868;
+}
+
+#styles-browser .badge-3d {
+    background: rgba(120, 175, 230, 0.12);
+    color: #9cc4ee;
+}
+
+#styles-browser .badge-progressive {
+    background: rgba(190, 130, 225, 0.12);
+    color: #cda6ea;
+}
+
+#styles-browser .badge-editable {
+    background: rgba(142, 200, 90, 0.12);
+    color: #b3cf9c;
+}
+
+#styles-browser .badge-locked {
+    background: rgba(255, 255, 255, 0.12);
+    color: #a8a59c;
+}
+
+#styles-browser .badge-shop {
+    background: rgba(252, 210, 139, 0.12);
+    color: #fcd28b;
+}
+
+#styles-browser .badge-rented {
+    background: rgba(238, 140, 60, 0.12);
+    color: #e6a878;
+}
+
+#styles-browser .style-vehicles {
+    font-size: 12px;
+    color: #b9b6ad;
+    margin-top: 3px;
+}
+
+#styles-browser .style-price {
+    font-size: 12px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#styles-browser .price-gold {
+    color: #fecc88;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+#styles-browser .price-credits {
+    color: #c5cccc;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+#styles-browser .price-bonds {
+    color: #cbc9d8;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+}
+
+#styles-browser .style-price .price-chip {
+    margin-right: 10px;
+}
+
+#styles-browser .style-price .price-short {
+    color: #e0503c;
+}
+
+/* The price before a discount. */
+#styles-browser .style-price .price-full {
+    color: #8f8c84;
+    font-weight: 400;
+    text-decoration: line-through;
+    margin-right: 5px;
+}
+
+#styles-browser .style-price .price-bundle {
+    color: #b9b6ad;
+    font-weight: 400;
+    margin-left: 5px;
+}
+
+/* Nations, classes and tiers a style is limited to. */
+#styles-browser .style-vehicles.limits {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+#styles-browser .limits-label {
+    margin-right: 6px;
+}
+
+#styles-browser .limit-icon {
+    display: flex;
+    align-items: center;
+    margin-right: 4px;
+}
+
+#styles-browser .limit-sep {
+    margin: 0 6px 0 2px;
+}
+
+#styles-browser .limit-tiers {
+    color: #ece9df;
+}
+
+/* On the Shop tab while the Store's offers are loading, or failed. */
+#styles-browser .store-note {
+    padding: 8px 16px;
+    font-size: 12px;
+    color: #b9b6ad;
+}
+
+#styles-browser .store-note.store-error {
+    color: #e0a05c;
+}
+
+/* The offers of a style sold in several ways: opens above the Buy button. */
+#styles-browser .buy-menu {
+    position: absolute;
+    /* As wide as its rows need; its right edge is set to the Buy button's. */
+    right: 16px;
+    bottom: 56px;
+    min-width: 96px;
+    max-width: 280px;
+    background: rgba(26, 26, 24, 0.98);
+    border: 1px solid rgba(190, 188, 178, 0.45);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.5);
+    z-index: 20;
+}
+
+#styles-browser .buy-row {
+    display: flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    cursor: pointer;
+    font-size: 13px;
+}
+
+#styles-browser .buy-row:hover {
+    background: rgba(70, 70, 66, 0.85);
+}
+
+#styles-browser .buy-price {
+    min-width: 58px;
+    margin-right: 14px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+}
+
+#styles-browser .buy-price .icon-currency {
+    margin-left: 4px;
+}
+
+/* Room for a struck-through price before a discount. */
+#styles-browser .buy-menu.discounts .buy-price {
+    min-width: 104px;
+}
+
+#styles-browser .buy-row .price-short {
+    color: #e0503c;
+}
+
+#styles-browser .buy-row .price-full {
+    color: #8f8c84;
+    font-weight: 400;
+    text-decoration: line-through;
+    margin-right: 5px;
+}
+
+#styles-browser .buy-text {
+    color: #e9e6da;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+#styles-browser .btn-action .icon-currency {
+    margin-left: 5px;
+}
+
+#styles-browser .icon-currency {
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+/* Does not fit the current vehicle: disabled, so it does not react. */
+#styles-browser .style-card.incompatible,
+#styles-browser .style-card.incompatible:hover {
+    opacity: 0.4;
+    cursor: default;
+    border-color: rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.035);
+}
+
+#styles-browser .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #9a978f;
+    font-size: 14px;
+}
+
+#styles-browser .panel-footer {
+    padding: 10px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+#styles-browser #style-count {
+    font-size: 12px;
+    color: #b9b6ad;
+}
+
+/* Footer buttons, after the game's own pair: a dark outlined button and a
+   light filled one for the main action. */
+#styles-browser .btn-action {
+    padding: 0 18px;
+    min-width: 96px;
+    min-height: 30px;
+    background: rgba(28, 28, 26, 0.75);
+    border: 1px solid rgba(190, 188, 178, 0.45);
+    border-radius: 1px;
+    color: #e9e6da;
+    font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#styles-browser .btn-action:hover {
+    background: rgba(70, 70, 66, 0.85);
+    border-color: rgba(225, 223, 213, 0.7);
+    color: #ffffff;
+}
+
+#styles-browser .footer-buttons {
+    display: flex;
+    align-items: center;
+}
+
+/* Apply: opens the customization screen with the previewed style fitted. */
+#styles-browser .btn-apply {
+    background: #c6c5bd;
+    border-color: #e4e3db;
+    color: #2a2926;
+}
+
+#styles-browser .btn-apply:hover {
+    background: #e2e1d9;
+    border-color: #ffffff;
+    color: #1a1917;
+}
+
+#styles-browser .btn-apply.disabled,
+#styles-browser .btn-apply.disabled:hover {
+    background: rgba(198, 197, 189, 0.18);
+    border-color: rgba(198, 197, 189, 0.25);
+    color: rgba(233, 230, 218, 0.35);
+    cursor: default;
+}
+
+/* The style on the game's preview screen. */
+#styles-browser .style-card.previewing {
+    border-color: rgba(255, 255, 255, 0.75);
+}
+
+#styles-browser .style-card.applied .style-name {
+    color: #fcd28b;
+}

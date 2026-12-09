@@ -1,0 +1,20 @@
+[
+  {
+    "path": "coui://gui/gameface/styles_browser/index.html", 
+    "type": "Layout", 
+    "id": "R.mods.styles_browser.views.main", 
+    "parameters": {
+      "entrance": "styles_browser_main", 
+      "impl": "gameface"
+    }
+  }, 
+  {
+    "path": "coui://gui/gameface/styles_browser/heading.html", 
+    "type": "Layout", 
+    "id": "R.mods.styles_browser.views.heading", 
+    "parameters": {
+      "entrance": "styles_browser_heading", 
+      "impl": "gameface"
+    }
+  }
+]

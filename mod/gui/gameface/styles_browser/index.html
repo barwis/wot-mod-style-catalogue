@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Styles Browser</title>
+    <link rel="stylesheet" href="coui://gui/gameface/styles_browser/styles.css">
+</head>
+<body>
+    <div id="styles-browser">
+        <div class="panel-header">
+            <div class="header-title-row">
+                <h1>Styles Browser</h1>
+                <div class="btn-close" id="btn-close" data-tip="Close the panel (F9 or Esc)"></div>
+            </div>
+            <div class="controls">
+                <div class="input-wrap">
+                    <span class="input-label" id="search-label">Search styles...</span>
+                    <input type="text" id="search" class="search-input">
+                </div>
+
+                <div class="filters category-filters">
+                    <div class="filter-btn active" data-filter="owned">Owned</div>
+                    <div class="filter-btn" data-filter="shop">Shop</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="styles-list" id="styles-list">
+        </div>
+
+        <div id="buy-menu" class="buy-menu" style="display:none"></div>
+
+        <div class="panel-footer">
+            <span id="style-count">0 styles</span>
+            <div class="footer-buttons">
+                <div id="btn-apply" class="btn-action btn-apply disabled">Apply</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="coui://gui/gameface/styles_browser/_data.js"></script>
+    <script src="coui://gui/gameface/styles_browser/app.js"></script>
+</body>
+</html>
