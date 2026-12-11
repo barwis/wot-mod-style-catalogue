@@ -3,7 +3,7 @@
 A garage mod for World of Tanks that lists the styles for the tank you have
 selected in one side panel, and shows any of them on the tank with one click.
 
-[![Download](https://img.shields.io/badge/Download-0.1.1%20for%20WoT%202.4.2.1-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.1/com.github.style_catalogue_0.1.1_wot_2.4.2.1.wotmod)
+[![Download](https://img.shields.io/badge/Download-0.1.2%20for%20WoT%202.4.2.1-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.2/com.github.style_catalogue_0.1.2_wot_2.4.2.1.wotmod)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/barwis)
 
 In the garage, click the open-book hexagon beside the crew, vehicle and
@@ -63,7 +63,7 @@ The Lesta client is not supported.
 ## Install
 
 1. Download the package for your client:
-   [`com.github.style_catalogue_0.1.1_wot_2.4.2.1.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.1/com.github.style_catalogue_0.1.1_wot_2.4.2.1.wotmod)
+   [`com.github.style_catalogue_0.1.2_wot_2.4.2.1.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.2/com.github.style_catalogue_0.1.2_wot_2.4.2.1.wotmod)
    for World of Tanks 2.4.2.1. Other versions, and what changed in each, are
    on the [releases page](https://github.com/barwis/wot-mod-style-catalogue/releases).
    You can also [build it yourself](#building).
@@ -165,19 +165,19 @@ submit it for review first. Without the Store's answer the mod still works:
 the Shop tab then lists only the styles sold on the customization screen, and
 says so.
 
-**On disk**, the mod writes two files, both in the game folder under
-`res_mods/<client version>/gui/gameface/style_catalogue/`. `_data.js` holds the
-style list the panel shows, including which styles you own. `_seen.json` holds
-one thing, the version that last introduced itself in the garage's message
-list, so that it does so once per version and not once per login. Neither file
-leaves your computer.
+**On disk**, the mod writes one file: `_seen.json`, in the game folder under
+`res_mods/<client version>/gui/gameface/style_catalogue/`. It holds one thing,
+the version that last introduced itself in the garage's message list, so that
+it does so once per version and not once per login. It does not leave your
+computer.
 
 The mod sends nothing to anyone other than Wargaming's own Store hosts, as
 listed above.
 
 ## Status
 
-Version 0.1.1. What has and has not been checked:
+Version 0.1.2. Every release is listed in [CHANGELOG.md](CHANGELOG.md).
+What has and has not been checked:
 
 - Run and tested on the EU client 2.4.2.1 as a development install (files in
   `res_mods`), at interface scale 1 and at 1280x768, 1920x1080 and 3440x1440,
