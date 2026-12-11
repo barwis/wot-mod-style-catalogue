@@ -55,9 +55,11 @@ The Lesta client is not supported.
 
 ## Install
 
-1. Build `com.github.style_catalogue_<version>_wot_<client version>.wotmod` (see
-   [Building](#building)), or take it from this repository's releases if one
-   has been published.
+1. Download the package for your client:
+   [`com.github.style_catalogue_0.1.0_wot_2.4.2.1.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.0/com.github.style_catalogue_0.1.0_wot_2.4.2.1.wotmod)
+   for World of Tanks 2.4.2.1. Other versions, and what changed in each, are
+   on the [releases page](https://github.com/barwis/wot-mod-style-catalogue/releases).
+   You can also [build it yourself](#building).
 2. Copy it into `<game folder>/mods/<client version>/`, for example
    `World_of_Tanks_EU/mods/2.4.2.1/`.
 3. Start the game.
@@ -192,9 +194,8 @@ python tools/build_wotmod.py
 
 writes `build/com.github.style_catalogue_<version>_wot_<client version>.wotmod`,
 where the client version is the one the mod is built against, `WOT_VERSION` in
-the script. If the script
-cannot find Python 2.7, pass `--python27 <path to python.exe>` or set the
-`PYTHON27` environment variable.
+the script. If the script cannot find Python 2.7, pass
+`--python27 <path to python.exe>` or set the `PYTHON27` environment variable.
 
 To work on the mod, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): how the
 mod is put together, the development install and hot reload.
