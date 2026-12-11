@@ -538,6 +538,9 @@ def _apply_info(style, vehicle):
             return no(blocked)
         if not in_garage:
             return no(u'You have no vehicle in the garage that this style fits')
+        spoken_for = _held_elsewhere(style, vehicle)
+        if spoken_for:
+            return no(spoken_for)
         return no(u'You do not own this style, and it is not on sale')
     if len(infos) == 1:
         return infos[0]
@@ -568,6 +571,38 @@ def store_offer(style_id, which):
     if 0 <= which < len(found) and found[which]['kind'] == 'store':
         return found[which]
     return None
+
+
+def _held_elsewhere(style, vehicle):
+    """You own one and still cannot fit it here.
+
+    The row's badge counts every copy you own, `fullCount`, wherever it is.
+    Apply asks a narrower question, `fullInventoryCount` for this vehicle:
+    is one free to go on this tank. A style bound to, or worn by, another
+    tank answers no to the second and yes to the first, and the message that
+    used to come out, "You do not own this style", contradicted the badge
+    beside it. Say what is true instead, and name the tanks when the client
+    will tell us which they are."""
+    try:
+        total = int(style.fullCount(None))
+    except Exception:
+        return u''
+    if total <= 0:
+        return u''
+    name = _u(vehicle.shortUserName) if vehicle is not None else u''
+    others = u''
+    try:
+        worn_by = set(style.getInstalledVehicles() or ())
+        worn_by.discard(vehicle.intCD)
+        if worn_by:
+            others = _vehicle_names(worn_by, None, False)
+    except Exception:
+        others = u''
+    if others:
+        return u'You own %d, already on %s. Take it off there to use it on %s.' % (
+            total, others, name)
+    return u'You own %d, but none of them is free for %s: they are bound to ' \
+           u'other vehicles.' % (total, name)
 
 
 def _owns(style, vehicle):
