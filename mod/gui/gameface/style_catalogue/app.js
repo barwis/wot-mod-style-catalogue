@@ -15,6 +15,7 @@
     var dataVehicle = '';
     var bridgeError = '';
     var modelHooked = false;
+    var lastCatalogueRaw = null;
     var filteredStyles = [];
     var selectedId = null;
     var activeFilter = 'owned';
@@ -87,6 +88,24 @@
         if (countEl) countEl.textContent = countText();
     }
 
+    // The catalogue arrives through the model like everything else, so the
+    // page never reads a file. The client indexes res_mods once at startup,
+    // which made a file the mod writes during its own first run unreadable
+    // until the next one.
+    function applyModelCatalogue() {
+        var data;
+        try {
+            var raw = String(unwrap(window.model.catalogue) || '');
+            if (!raw || raw === lastCatalogueRaw) return;
+            data = JSON.parse(raw);
+            lastCatalogueRaw = raw;
+        } catch (e) {
+            setBridgeError('catalogue read failed: ' + e);
+            return;
+        }
+        receiveData(data);
+    }
+
     function applyModelState() {
         var state;
         try {
@@ -116,6 +135,8 @@
     }
 
     function onModelChanged() {
+        // The catalogue first: the state that follows is an overlay on it.
+        applyModelCatalogue();
         applyModelState();
         applyModelDetail();
     }
@@ -169,6 +190,11 @@
         for (var k = 0; k < specificIds.length; k++) {
             specific[specificIds[k]] = true;
         }
+        var rentedIds = state.rented || [];
+        var rented = {};
+        for (var r = 0; r < rentedIds.length; r++) {
+            rented[rentedIds[r]] = true;
+        }
         var owned = state.owned || {};
         // On sale and not owned: a list of offers for each style.
         var shop = state.shop || {};
@@ -187,6 +213,7 @@
             s.is_specific = !!specific[s.id];
             s.owned_count = owned[s.id] || 0;
             s.is_owned = s.owned_count > 0;
+            s.is_rented = !!rented[s.id];
         }
         applyFilters();
     }
@@ -271,9 +298,6 @@
         listEl.addEventListener('scroll', appendIfNearEnd);
 
         if (IS_GAMEFACE) {
-            if (hasInlineData()) {
-                receiveData(window.__STYLES_DATA__);
-            }
             var afterLayout = function () {
                 requestAnimationFrame(function () {
                     requestAnimationFrame(function () {
@@ -298,6 +322,8 @@
     }
 
     // -- Data --
+    // Only the browser preview uses this: open index.html outside the game
+    // and window.__STYLES_DATA__ can stand in for the model.
     function hasInlineData() {
         var d = window.__STYLES_DATA__;
         return !!(d && d.styles && d.styles.length > 0);

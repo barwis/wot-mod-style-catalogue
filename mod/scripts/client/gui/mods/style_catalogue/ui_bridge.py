@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
 UI Bridge - Wulf Window overlay for the Style Catalogue panel.
-The hexagon in the garage opens and closes it; see menu_button. The style
-catalogue is loaded once from _data.js; per-vehicle state and UI commands
-go through the Wulf view model.
+The hexagon in the garage opens and closes it; see menu_button. Everything
+the page shows arrives through the Wulf view model: the catalogue of styles
+once per session, and per-vehicle state and UI commands as they change.
 """
 from __future__ import print_function
 
@@ -16,6 +16,18 @@ _view = None
 _model = None
 _state_json = '{}'
 _detail_json = '{}'
+# The catalogue: everything about a style that does not change while the
+# client is running. It travels through the view model rather than a file.
+# A file would have to be written into res_mods, and the client indexes that
+# folder once, at startup, so a file the mod writes during its own first run
+# is not in the index until the next start: the panel came up empty on every
+# fresh install and filled itself only on the second one.
+_catalogue_json = '{}'
+# What goes into it. Everything else the page needs is in the state payload,
+# which is rebuilt whenever the garage changes under it.
+_CATALOGUE_KEYS = ('id', 'name', 'description', 'icon', 'season',
+                   'is_historical', 'is_fictional', 'is_3d', 'is_progressive',
+                   'is_editable', 'limits', 'vehicles', 'vehicle_count')
 _current_styles = []
 # How many times the panel was opened: the page starts each opening on the
 # Owned tab.
@@ -64,7 +76,7 @@ _BOTTOM_CLEAR = 8
 def create(styles):
     global _current_styles
     _current_styles = styles
-    _write_data(styles)
+    _publish_catalogue(styles)
     _publish_state(styles)
     _install_key_handler()
     _create_window()
@@ -74,7 +86,7 @@ def create(styles):
 def push_styles(styles):
     global _current_styles
     _current_styles = styles
-    _write_data(styles)
+    _publish_catalogue(styles)
 
 
 def destroy():
@@ -113,6 +125,7 @@ def _build_state(styles):
     specific = []
     owned = {}
     shop = {}
+    rented = []
     for style in styles:
         if style.get('is_applied'):
             applied = style['id']
@@ -120,6 +133,8 @@ def _build_state(styles):
             incompatible.append(style['id'])
         if style.get('is_specific'):
             specific.append(style['id'])
+        if style.get('is_rented'):
+            rented.append(style['id'])
         if style.get('owned_count'):
             owned[style['id']] = style['owned_count']
         offers = style.get('offers')
@@ -139,6 +154,7 @@ def _build_state(styles):
         'applied': applied,
         'incompatible': incompatible,
         'specific': specific,
+        'rented': rented,
         'owned': owned,
         'shop': shop,
         'store': _store_status(),
@@ -155,6 +171,34 @@ def _store_status():
         return [status, error]
     except Exception as e:
         return ['error', u'%s' % e]
+
+
+def _publish_catalogue(styles):
+    """Send the style list to the page, once, and again only if it changes.
+
+    The list is the same 1470 styles all session, so this is one message at
+    lobby entry and then nothing. The per-vehicle state is what moves."""
+    global _catalogue_json
+    try:
+        built = _build_catalogue(styles)
+        if built == _catalogue_json:
+            return
+        _catalogue_json = built
+        if _model is not None:
+            with _model.transaction() as model:
+                model.setCatalogue(_catalogue_json)
+        BigWorld.logInfo('StyleCatalogue',
+                         'Published catalogue (%d styles, %d bytes, model=%s)' % (
+                             len(styles), len(_catalogue_json), _model is not None), '')
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Publish catalogue failed: %s' % str(e), '')
+
+
+def _build_catalogue(styles):
+    kept = [dict((key, style[key]) for key in _CATALOGUE_KEYS if key in style)
+            for style in styles]
+    return json.dumps({'styles': kept, 'count': len(kept)},
+                      separators=(',', ':'), ensure_ascii=False)
 
 
 def _publish_state(styles):
@@ -201,15 +245,19 @@ def _build_view(layout_id):
 
     class _StylesModel(ViewModel):
 
-        def __init__(self, payload, detail):
+        def __init__(self, payload, detail, catalogue):
             self._initial_payload = payload
             self._initial_detail = detail
-            super(_StylesModel, self).__init__(properties=2, commands=3)
+            self._initial_catalogue = catalogue
+            super(_StylesModel, self).__init__(properties=3, commands=3)
 
         def _initialize(self):
             super(_StylesModel, self)._initialize()
             self._addStringProperty('payload', self._initial_payload)
             self._addStringProperty('detail', self._initial_detail)
+            # Set before the view is built, so the page has the catalogue in
+            # the very first callback it gets.
+            self._addStringProperty('catalogue', self._initial_catalogue)
             self.onPreview = self._addCommand('onPreview')
             self.onClose = self._addCommand('onClose')
             self.onApply = self._addCommand('onApply')
@@ -220,7 +268,10 @@ def _build_view(layout_id):
         def setDetail(self, value):
             self._setString(1, value)
 
-    model = _StylesModel(_state_json, _detail_json)
+        def setCatalogue(self, value):
+            self._setString(2, value)
+
+    model = _StylesModel(_state_json, _detail_json, _catalogue_json)
     model.onPreview += _on_preview_command
     model.onClose += _on_close_command
     model.onApply += _on_apply_command
@@ -626,30 +677,11 @@ def _screen_size():
     return 1920, 1080
 
 
-def _write_data(styles):
-    data_dir = _get_data_dir()
-    if data_dir is None:
-        return
-    try:
-        if not os.path.isdir(data_dir):
-            os.makedirs(data_dir)
-        payload = json.dumps(
-            {'styles': styles, 'count': len(styles)},
-            ensure_ascii=False,
-        )
-        js_path = os.path.join(data_dir, '_data.js')
-        js_content = 'window.__STYLES_DATA__ = %s;\n' % payload
-        with open(js_path, 'wb') as f:
-            f.write(js_content.encode('utf-8'))
-        BigWorld.logInfo('StyleCatalogue',
-                         'Wrote _data.js (%d styles)' % len(styles), '')
-    except Exception as e:
-        BigWorld.logInfo('StyleCatalogue', 'Failed to write _data.js: %s' % str(e), '')
-
-
 def _get_data_dir():
-    """The folder the page reads _data.js from: the mod's own folder under
-    res_mods/<client version>, which the game looks in before any package."""
+    """The mod's own folder under res_mods/<client version>.
+
+    Nothing the page reads lives here any more: it is where greeting keeps
+    _seen.json, the one note the mod writes to disk."""
     global _data_dir
     if _data_dir is not None:
         return _data_dir

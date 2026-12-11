@@ -11,7 +11,7 @@ something is wrong.
 
 Once per version, and not once per login. A mod that greets the player every
 time they walk into the garage is a mod they uninstall. The version that was
-last greeted is kept in `_seen.json`, beside the panel's `_data.js`; when the
+last greeted is kept in `_seen.json`, in the mod's folder under res_mods; when the
 file cannot be read or written the greeting simply does not repeat itself
 within a session, and the worst case is that it shows again next time.
 

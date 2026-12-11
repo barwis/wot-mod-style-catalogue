@@ -23,7 +23,6 @@ mod/                                  what ships, laid out as the game's res/ fo
     index.html, styles.css, app.js    the panel
     heading.html, heading.css, heading.js   the heading
     button.html, button.css, button.js      the hexagon
-    _data.js                          placeholder; the running game writes the real one
   gui/gen_resources/style_catalogue.json   registers the three layouts with the client
 dev/                                  never shipped; same layout as mod/
   scripts/client/gui/mods/
@@ -45,17 +44,28 @@ which Python reads as `R.mods.style_catalogue.views.main()`, `.heading()` and
 `.button()`. The client has done this natively since 2.4.1. Layout ids are
 only read when the client starts, so a new one needs a restart, not a reload.
 
-**Data reaches the page in two ways:**
+**Everything reaches the page through the view model**, as three JSON
+strings. The page reads no file of its own.
 
-- The style catalogue (about 1,500 styles) is too big to push through the
-  view model on every change. `ui_bridge` writes it as
-  `res_mods/<version>/gui/gameface/style_catalogue/_data.js`, which
-  `index.html` loads with a script tag. The page reads it once, when its
-  window is created.
-- Everything that changes is sent through the view model as two JSON strings.
-  `payload` is the state for the selected tank: which styles fit, which are
-  owned, the offers, whether the Store's lists are in. `detail` describes the
-  style on the preview screen, including what the footer button may do.
+- `catalogue` is the style list, about 1,500 of them: the facts that do not
+  change while the client runs, which is to say id, name, description, icon,
+  seasons, vehicle limits. `_CATALOGUE_KEYS` in `ui_bridge` is the list.
+  It is set before the view is built, so it is there in the page's first
+  callback, and it is sent again only if it ever differs.
+- `payload` is the state for the selected tank: which styles fit, which are
+  owned, which are rented, the offers, whether the Store's lists are in.
+  `applyState` in `app.js` lays it over the catalogue, so anything the state
+  carries must not also be in `_CATALOGUE_KEYS`.
+- `detail` describes the style on the preview screen, including what the
+  footer button may do.
+
+The catalogue used to be a file, `_data.js`, written into `res_mods` and
+pulled in by a script tag. That is why it is not one any more: **the client
+builds its `coui://` index at startup**, and the mod cannot write the file
+until it is running, so on the first start after an install the file was on
+disk and not in the index. The panel came up empty and fixed itself on the
+second start. Writing the file again during the session does not help; an
+index built once is built once.
 
 **The page talks back** through three view model commands: `onPreview`,
 `onApply` and `onClose`. The hexagon is a separate page with two of its own,
@@ -239,7 +249,7 @@ Gameface is not a browser. What this mod ran into:
 
 `greeting.py` puts one message into the garage's service channel
 (`gui.SystemMessages.pushMessage`) the first time a version runs, and records
-that version in `_seen.json` beside `_data.js`.
+that version in `_seen.json`, under the mod's own folder in `res_mods`.
 
 It names the project's page and asks for nothing, and that line is drawn
 deliberately.
@@ -304,19 +314,13 @@ from `mod/scripts` and the panel's files from `mod/gui`. The lists are
 - `tools/` and `docs/`, the README and the licence
 - everything in `dev/`: the REPL and hot reload
 - the `.py` sources (the game loads the `.pyc` files)
-- `gui/gameface/style_catalogue/_data.js`, and this one is worth knowing why
 
-**Never package `_data.js`.** The mod writes it into `res_mods` at run time,
-before the view is created, and the page reads it as
-`coui://gui/gameface/style_catalogue/_data.js`. A placeholder saying
-`window.__STYLES_DATA__ = null;` used to be shipped so that the page's script
-tag never missed. In a development install that placeholder is harmlessly
-shadowed by the real file; in a package it is the package that wins, so the
-page loads `null` and the panel comes up empty with the real megabyte of data
-sitting unread on disk beside it. This cannot be reproduced on a developer's
-machine, because a development install always has a real `_data.js` there.
-Found by installing the package on a client with the development install
-moved aside, which is why that test exists.
+**Test the package on a client with no development install.** A development
+install differs from a package in ways that are invisible until you look: it
+has loose `.py` files beside the `.pyc` ones, it may have leftovers from an
+older layout, and for a long time it had a `_data.js` that a fresh install
+would not. The first-start empty panel lived in that gap for weeks and was
+found only by moving the development install aside and starting the game.
 
 After writing the package, the build script checks it against those lists and
 stops if it finds an extra file, a missing file, a compressed entry or a
