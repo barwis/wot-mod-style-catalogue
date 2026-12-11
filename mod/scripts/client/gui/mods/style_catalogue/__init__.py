@@ -6,4 +6,4 @@ it from here to name the package and fill in meta.xml, and the client code
 reads it to greet the player once per version.
 """
 
-VERSION = '0.1.0'
+VERSION = '0.1.1'
