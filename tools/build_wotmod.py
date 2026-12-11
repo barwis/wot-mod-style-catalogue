@@ -96,6 +96,7 @@ REPL_PYTHON_FILES = [
     'scripts/client/gui/mods/mod_debug_repl.py',
 ]
 
+# _data.js is deliberately absent: see below.
 RESOURCE_FILES = [
     'gui/gameface/style_catalogue/index.html',
     'gui/gameface/style_catalogue/styles.css',
@@ -106,10 +107,17 @@ RESOURCE_FILES = [
     'gui/gameface/style_catalogue/button.html',
     'gui/gameface/style_catalogue/button.css',
     'gui/gameface/style_catalogue/button.js',
-    'gui/gameface/style_catalogue/_data.js',
     'gui/gen_resources/style_catalogue.json',
 ]
 
+# The catalogue the panel reads, gui/gameface/style_catalogue/_data.js, is
+# NOT packaged. The mod writes it into res_mods at run time, before the view
+# is created. A placeholder used to be shipped so that the page's
+# <script src="coui://..."> never missed, and in a development install it was
+# harmlessly shadowed by the real file. In a package it is the other way
+# round: the package's copy wins over res_mods, so the page loaded
+# `window.__STYLES_DATA__ = null` and the panel came up empty, with the real
+# 1 MB file sitting on disk unread. Do not add it back.
 META_XML = '''<?xml version="1.0" encoding="utf-8"?>
 <root>
     <id>{id}</id>

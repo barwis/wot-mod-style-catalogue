@@ -304,6 +304,19 @@ from `mod/scripts` and the panel's files from `mod/gui`. The lists are
 - `tools/` and `docs/`, the README and the licence
 - everything in `dev/`: the REPL and hot reload
 - the `.py` sources (the game loads the `.pyc` files)
+- `gui/gameface/style_catalogue/_data.js`, and this one is worth knowing why
+
+**Never package `_data.js`.** The mod writes it into `res_mods` at run time,
+before the view is created, and the page reads it as
+`coui://gui/gameface/style_catalogue/_data.js`. A placeholder saying
+`window.__STYLES_DATA__ = null;` used to be shipped so that the page's script
+tag never missed. In a development install that placeholder is harmlessly
+shadowed by the real file; in a package it is the package that wins, so the
+page loads `null` and the panel comes up empty with the real megabyte of data
+sitting unread on disk beside it. This cannot be reproduced on a developer's
+machine, because a development install always has a real `_data.js` there.
+Found by installing the package on a client with the development install
+moved aside, which is why that test exists.
 
 After writing the package, the build script checks it against those lists and
 stops if it finds an extra file, a missing file, a compressed entry or a
