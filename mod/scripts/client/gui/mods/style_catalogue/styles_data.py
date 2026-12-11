@@ -224,7 +224,7 @@ def _build_from_descriptors(raw_styles, itemsCache=None):
                         description = str(val)
                         break
 
-        # Try to get icon — texture already has full path like 'gui/maps/vehicles/styles/china.png'
+        # The texture already has the full path, like 'gui/maps/vehicles/styles/china.png'.
         icon = ''
         tex = getattr(desc, 'texture', None)
         if tex:

@@ -4,10 +4,14 @@ A garage mod for World of Tanks that lists the styles for the tank you have
 selected in one side panel, and shows any of them on the tank with one click.
 
 In the garage, click the open-book hexagon beside the crew, vehicle and
-customization buttons. The panel opens on the right; click a style and the
-game's own style preview screen shows it on your tank.
+customization buttons.
 
-![The panel beside the game's style preview screen](docs/screenshot-preview.jpg)
+![The garage, with the mod's open-book hexagon fourth in the row beside the crew, vehicle and customization buttons, and the game's tooltip open on it](docs/screenshot-garage-icon.jpg)
+
+The panel opens on the right. Click a style and the game's own style preview
+screen shows it on your tank, with what the game knows about it beside.
+
+![The Owned tab: the styles that fit the selected tank, the ones made for that very tank first, with the chosen style on the tank and its description beside](docs/screenshot-catalogue-owned.jpg)
 
 ## What it does
 
@@ -31,7 +35,7 @@ game's own style preview screen shows it on your tank.
   bonds, in a bundle) gets a short list to pick from; see
   [Styles sold in more than one way](#styles-sold-in-more-than-one-way).
 
-<img src="docs/screenshot-shop.jpg" alt="The Shop tab: styles on sale for the selected tank, with prices in gold, credits and bonds" width="320">
+![The Shop tab: styles on sale for the selected tank with their prices, and the list a style sold in several ways opens](docs/screenshot-catalogue-shop.jpg)
 
 **The mod never buys or applies anything by itself.** Apply and Buy only open
 the game's own screens, and nothing changes until you confirm there.

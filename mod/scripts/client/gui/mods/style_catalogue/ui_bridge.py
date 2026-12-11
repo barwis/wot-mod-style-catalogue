@@ -31,12 +31,34 @@ _panel_visible = False
 # opens the preview screen, which must not happen by itself.
 _panel_wanted = False
 _parent_size = None
+# The shape of the screen the panel was last laid out for: (scale, width,
+# height). The panel hangs off the right edge and stops short of the top and
+# bottom bars, so a new resolution, a switch between full screen and window,
+# or a new interface scale leaves it in the wrong place and the wrong size.
+_placed = None
 
 _PANEL_WIDTH = 420
 # The panel stays clear of the lobby's top bar (currencies) and bottom bar
-# (server, settings, notifications). Heights at interface scale 1.
-_TOP_BAR = 88
-_BOTTOM_BAR = 72
+# (server, settings, notifications). Neither has one height: both are sized
+# by the breakpoints the screen's width reaches, and the client gives them
+# a different one in each. These are its own numbers, in rem.
+#
+# The top bar is .App in mono/hangar/header/header.css: its height plus the
+# 6rem it pads below itself.
+#   default 57+6, mediaMediumWidth 59+6, mediaLargeWidth 76+6,
+#   mediaExtraLargeWidth 82+6
+_TOP_BAR = {
+    'extraSmall': 63, 'small': 63, 'medium': 65, 'large': 82, 'extraLarge': 88,
+}
+# The bottom bar is .App_footer in mono/hangar/footer/footer.css: the row of
+# icons (24rem, or 32rem from mediaMediumWidth up) inside the footer's own
+# padding.
+#   default 24+6+10, mediaMediumWidth 32+10+16, mediaExtraLargeWidth 32+12+20
+_BOTTOM_BAR = {
+    'extraSmall': 40, 'small': 40, 'medium': 58, 'large': 58, 'extraLarge': 64,
+}
+# and the panel keeps this much clear of it.
+_BOTTOM_CLEAR = 8
 
 
 def create(styles):
@@ -57,9 +79,10 @@ def push_styles(styles):
 
 def destroy():
     global _window, _view, _model, _panel_visible
-    global _panel_wanted
+    global _panel_wanted, _placed
     _panel_visible = False
     _panel_wanted = False
+    _placed = None
     _model = None
     _heading('destroy')
     try:
@@ -475,6 +498,94 @@ def _position_window():
         BigWorld.logInfo('StyleCatalogue', 'Position error: %s' % str(e), '')
 
 
+def relayout():
+    """The screen changed shape: lay the panel out for the new one.
+
+    The page sizes itself from the interface scale and from the height the
+    state carries, so a new shape has to be published before the window is
+    moved. Only that republish is guarded: the view's own width settles a
+    moment after the page resizes itself, so the move is repeated whether
+    or not the screen looks different.
+    """
+    global _placed, _parent_size
+    if _window is None:
+        return
+    try:
+        # The cached parent size is a fallback for the moments when the main
+        # window reports nothing; it was read when the panel was built, so
+        # it is the first thing the new screen makes wrong.
+        parent = _get_parent_window()
+        if parent is not None:
+            size = tuple(parent.size)
+            if size and len(size) == 2 and size[0] > 0 and size[1] > 0:
+                _parent_size = size
+        shape = _screen_shape()
+        if shape != _placed:
+            _placed = shape
+            _publish_state(_current_styles)
+        _position_window()
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Relayout failed: %s' % str(e), '')
+
+
+def _screen_shape():
+    """What the panel's size and place depend on: (scale, width, height)."""
+    screen_w, screen_h = _screen_size()
+    return (_ui_scale(), screen_w, screen_h)
+
+
+# The hangar does not scale its layout smoothly with the screen: it steps
+# through a fixed set of breakpoints, and its stylesheet gives a different
+# size to the same thing in each. The table is the client's own, from
+# breakpointsByType in the hangar bundle (mono/hangar/chunks/lib.js); the
+# sizes are in rem, which is how the whole hangar is written.
+#   (name, least width, least height)
+_BREAKPOINTS = (
+    ('extraSmall', 1280, 768),
+    ('small', 1366, 768),
+    ('medium', 1600, 900),
+    ('large', 1920, 1080),
+    ('extraLarge', 2560, 1440),
+)
+
+
+def breakpoint_name():
+    """Which of the hangar's breakpoints the screen is in.
+
+    The client counts how many breakpoints the screen's width reaches and
+    how many its height reaches, and lays the hangar out by whichever side
+    reaches fewer: a wide but short screen is laid out as a short one. This
+    follows calculateMedia in the hangar bundle. Below the smallest
+    breakpoint the client still uses its smallest layout, and so do we.
+
+    The breakpoints are compared in rem, not pixels: the interface scale is
+    px per rem, so a screen at scale 2 counts as half as wide.
+    """
+    scale = _ui_scale() or 1.0
+    screen_w, screen_h = _screen_size()
+    width_rem = screen_w / scale
+    height_rem = screen_h / scale
+    by_width = [b for b in _BREAKPOINTS if b[1] <= width_rem]
+    by_height = [b for b in _BREAKPOINTS if b[2] <= height_rem]
+    reached = by_width if len(by_width) <= len(by_height) else by_height
+    return reached[-1][0] if reached else _BREAKPOINTS[0][0]
+
+
+def width_breakpoint():
+    """Which breakpoints the screen's width reaches, on its own.
+
+    Parts of the lobby's chrome follow the width and ignore the height: the
+    top and bottom bars are sized by the client's mediaMediumWidth,
+    mediaLargeWidth and mediaExtraLargeWidth classes, which it hands out by
+    width alone. Breakpoints that name a height the screen does not reach
+    still give out their *Width class.
+    """
+    scale = _ui_scale() or 1.0
+    width_rem = _screen_size()[0] / scale
+    reached = [b for b in _BREAKPOINTS if b[1] <= width_rem]
+    return reached[-1][0] if reached else _BREAKPOINTS[0][0]
+
+
 def _ui_scale():
     try:
         from helpers import dependency
@@ -488,8 +599,10 @@ def _ui_scale():
 def _panel_layout():
     """(top, height) of the panel in pixels: between the top and bottom bars."""
     scale = _ui_scale()
-    top = int(round(_TOP_BAR * scale))
-    height = _screen_size()[1] - top - int(round(_BOTTOM_BAR * scale))
+    where = width_breakpoint()
+    top = int(round(_TOP_BAR[where] * scale))
+    foot = int(round((_BOTTOM_BAR[where] + _BOTTOM_CLEAR) * scale))
+    height = _screen_size()[1] - top - foot
     return top, max(int(round(360 * scale)), height)
 
 

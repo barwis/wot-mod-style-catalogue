@@ -27,26 +27,56 @@ _wanted = False
 # buttons are centred rather than anchored to an edge: crew, vehicle and
 # customization sit at the centre minus one spacing, the centre, and the
 # centre plus one. Ours is the fourth, at the centre plus two.
-#
-# Measured in the garage at interface scale 1, on a 3440x1440 screen: the
-# three hexagon centres came out at x = 1645.6, 1719.6 and 1793.5, all on
-# y = 921.1, which is 518.9 above the foot of a 1440 screen.
-#
-# _PLATE is the plate art's box, not the hexagon drawn in it: in every size
-# the game ships, the hexagon fills 0.533 by 0.600 of a square canvas and
-# the rest is transparent, so a 120 box draws a 64 by 72 hexagon. The
-# client lays the row out in rem and asks for 96rem; one rem is 1.25 pixels
-# in the hangar, which is how 96rem becomes the 120 measured here.
-#   _PLATE     the width and height of one hexagon plate's art box
-#   _SPACING   the distance between two neighbouring hexagon centres
-#   _ROW_CX    the row's centre, as a fraction of the screen's width
-#   _ROW_CY    the hexagon centres' height above the foot of the screen
-_PLATE = 120
-_SPACING = 73.9
 _ROW_CX = 0.5
-_ROW_CY = 519
-# Our hexagon is the fourth: two spacings right of the row's centre.
 _OFFSET = 2
+
+# The row's size is not one number that scales with the screen: the hangar
+# steps through breakpoints and its stylesheet gives the buttons a
+# different size in each (ui_bridge.breakpoint_name). These are the
+# client's own numbers, in rem, from mono/hangar/main/main.css:
+#
+#   .MenuButton                             width 56rem
+#   .mediaLarge .MenuButton                 width 64rem
+#   .mediaLarge .MenuButton + .MenuButton   margin-left 10rem
+#   .MenuButton_background                  96rem
+#   .mediaLarge .MenuButton_background      120rem
+#
+# so neighbouring centres are 56rem apart below mediaLarge and 74rem apart
+# at it and above, and the plate art's box is 96rem or 120rem.
+#
+#   plate     the width and height of one hexagon plate's art box
+#   spacing   the distance between two neighbouring hexagon centres
+#   row_y     the hexagon centres' height above the foot of the screen
+#
+# plate and spacing are the stylesheet's. row_y is not: the row sits on top
+# of the loadout panel, the carousel and the footer, each sized by the
+# breakpoint in turn, so working it out would mean rebuilding the whole
+# bottom of the garage. It is measured in the garage instead, from the
+# middle of a hexagon's upright edge, which is its centre:
+#   extraSmall  1280x768   centres on y = 414.5
+#   large       1920x1080  centres on y = 648.1
+#   extraLarge  3440x1440  centres on y = 921.1
+# The row is anchored to the foot of the screen and every size below it is
+# fixed within a breakpoint, so one measurement holds for a whole
+# breakpoint however tall the screen is.
+#
+# small is not measured and does not need to be: the stylesheet has no
+# .mediaSmall rule anywhere below the row, so a `small` screen is laid out
+# exactly as an `extraSmall` one.
+#
+# medium is the one estimate here, from the .mediaMedium rules between it
+# and extraSmall: the footer grows 18 (its icons go 24 to 32 and its
+# padding 6/10 to 10/16), the loadout panel pads 4 more below itself
+# (86 to 90), the row's own negative margin loosens by 3 (-8 to -5) and a
+# carousel card gains 1 at the top. Worth measuring at 1600x900 when
+# someone has the chance.
+_ROW = {
+    'extraSmall': (96, 56, 353.5),
+    'small': (96, 56, 353.5),
+    'medium': (96, 56, 379.5),
+    'large': (120, 74, 431.9),
+    'extraLarge': (120, 74, 518.9),
+}
 
 # The hexagon drawn in the plate art fills 0.5333 by 0.6000 of its square
 # canvas; the rest is transparent. The window is that visible hexagon and
@@ -78,6 +108,10 @@ _tip_timer = None
 # screen one for the tooltip.
 _win_left = 0
 _win_top = 0
+# The shape of the screen the hexagon was last placed for: (scale, width,
+# height). A new resolution, a switch between full screen and window, or a
+# new interface scale makes it stale, and the hexagon has to be placed again.
+_placed = None
 
 
 def _log(msg):
@@ -141,8 +175,9 @@ def create():
 
 
 def destroy():
-    global _window, _model, _wanted
+    global _window, _model, _wanted, _placed
     _wanted = False
+    _placed = None
     unsubscribe()
     _tip_hide()
     _model = None
@@ -333,10 +368,11 @@ def show(panel_open):
     try:
         from gui.mods.style_catalogue import ui_bridge
         scale = ui_bridge._ui_scale()
+        plate = _row()[0]
         payload = {
-            'size': int(round(_PLATE * scale)),
-            'width': _hex_w(scale),
-            'height': _hex_h(scale),
+            'size': int(round(plate)),
+            'width': _hex_w(plate),
+            'height': _hex_h(plate),
             'scale': scale,
             'open': bool(panel_open),
         }
@@ -370,26 +406,66 @@ def hide():
         _log('hide failed: %s' % e)
 
 
-def _hex_w(scale):
-    return int(round(_PLATE * _HEX_W * scale))
+def _row():
+    """The row's plate size, spacing and height, in pixels on this screen."""
+    from gui.mods.style_catalogue import ui_bridge
+    scale = ui_bridge._ui_scale()
+    plate, spacing, row_y = _ROW[ui_bridge.breakpoint_name()]
+    return plate * scale, spacing * scale, row_y * scale
 
 
-def _hex_h(scale):
-    return int(round(_PLATE * _HEX_H * scale))
+def _hex_w(plate):
+    return int(round(plate * _HEX_W))
+
+
+def _hex_h(plate):
+    return int(round(plate * _HEX_H))
+
+
+def _screen_shape():
+    """What the hexagon's size and place depend on: (scale, width, height)."""
+    from gui.mods.style_catalogue import ui_bridge
+    screen_w, screen_h = ui_bridge._screen_size()
+    return (ui_bridge._ui_scale(), screen_w, screen_h)
 
 
 def _place():
     """Fourth in the row, two spacings right of the row's centre."""
-    global _win_left, _win_top
+    global _win_left, _win_top, _placed
+    shape = _screen_shape()
     from gui.mods.style_catalogue import ui_bridge
-    scale = ui_bridge._ui_scale()
     screen_w, screen_h = ui_bridge._screen_size()
+    plate, spacing, row_y = _row()
     # Where our hexagon's centre belongs on the screen.
-    centre_x = screen_w * _ROW_CX + _OFFSET * _SPACING * scale
-    centre_y = screen_h - _ROW_CY * scale
-    _win_left = max(0, int(round(centre_x - _hex_w(scale) / 2.0)))
-    _win_top = max(0, int(round(centre_y - _hex_h(scale) / 2.0)))
+    centre_x = screen_w * _ROW_CX + _OFFSET * spacing
+    centre_y = screen_h - row_y
+    _win_left = max(0, int(round(centre_x - _hex_w(plate) / 2.0)))
+    _win_top = max(0, int(round(centre_y - _hex_h(plate) / 2.0)))
     _window.move(_win_left, _win_top)
+    _placed = shape
+
+
+def relayout():
+    """The screen changed shape: put the hexagon back beside the row.
+
+    Its place is computed from the screen's size and the interface scale,
+    and both can change while the garage is up. A new scale also means a
+    new plate size, which reaches the page only in the payload, so that
+    case goes the whole way round through sync(); a move on its own does
+    not need it. The client reports the new sizes over the moment after
+    the change rather than at once, so this is called more than once and
+    the move is repeated even when nothing looks different.
+    """
+    if _window is None:
+        return
+    try:
+        if _screen_shape() != _placed:
+            _tip_hide()
+            sync()
+        elif _wanted:
+            _place()
+    except Exception as e:
+        _log('relayout failed: %s' % e)
 
 
 def _on_ready(*args, **kwargs):

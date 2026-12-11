@@ -13,6 +13,10 @@ _window = None
 _model = None
 _wanted = False
 _payload = '{}'
+# What the heading last said, so it can be built again for a new screen.
+_data = None
+# The shape of the screen it was last laid out for: (scale, width, height).
+_placed = None
 
 # Size and place at interface scale 1: centred, where the garage has it.
 _WIDTH = 760
@@ -133,8 +137,10 @@ def create():
 
 
 def destroy():
-    global _window, _model, _wanted
+    global _window, _model, _wanted, _data, _placed
     _wanted = False
+    _data = None
+    _placed = None
     _model = None
     if _window is not None:
         try:
@@ -146,11 +152,12 @@ def destroy():
 
 def show(data):
     """Show the heading for a vehicle (the dict from info())."""
-    global _wanted, _payload
+    global _wanted, _payload, _data
     if not data:
         hide()
         return
     _wanted = True
+    _data = data
     try:
         from gui.mods.style_catalogue import ui_bridge
         scale = ui_bridge._ui_scale()
@@ -158,9 +165,9 @@ def show(data):
         payload['width'] = int(round(_WIDTH * scale))
         payload['height'] = int(round(_HEIGHT * scale))
         payload['scale'] = scale
-        # The garage switches to a smaller heading under 2560x1440.
-        screen_w, screen_h = ui_bridge._screen_size()[:2]
-        payload['compact'] = bool(screen_w < 2560 * scale or screen_h < 1440 * scale)
+        # The garage switches to a smaller heading below its largest
+        # breakpoint, which is the one that wants 2560x1440.
+        payload['compact'] = ui_bridge.breakpoint_name() != 'extraLarge'
         _payload = json.dumps(payload, separators=(',', ':'))
         if _window is None:
             create()
@@ -190,12 +197,39 @@ def hide():
         _log('hide failed: %s' % e)
 
 
-def _place():
+def _screen_shape():
+    """What the heading's size and place depend on: (scale, width, height)."""
     from gui.mods.style_catalogue import ui_bridge
-    scale = ui_bridge._ui_scale()
-    screen_w = ui_bridge._screen_size()[0]
+    screen_w, screen_h = ui_bridge._screen_size()[:2]
+    return (ui_bridge._ui_scale(), screen_w, screen_h)
+
+
+def _place():
+    global _placed
+    shape = _screen_shape()
+    scale, screen_w, screen_h = shape
     width = int(round(_WIDTH * scale))
     _window.move(max(0, (screen_w - width) // 2), int(round(_TOP * scale)))
+    _placed = shape
+
+
+def relayout():
+    """The screen changed shape: centre the heading on the new one.
+
+    Its size, its place and whether it draws compact all follow the screen,
+    and all three travel in the payload, so a changed screen is built again
+    from the vehicle it last showed. A move on its own needs no payload.
+    """
+    if _window is None:
+        return
+    try:
+        if _screen_shape() != _placed:
+            if _wanted and _data:
+                show(_data)
+        elif _wanted:
+            _place()
+    except Exception as e:
+        _log('relayout failed: %s' % e)
 
 
 def _on_ready(*args, **kwargs):

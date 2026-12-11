@@ -13,15 +13,18 @@ from gui.mods.style_catalogue import preview
 from gui.mods.style_catalogue import preview_screen
 from gui.mods.style_catalogue import store
 from gui.mods.style_catalogue import menu_button
+from gui.mods.style_catalogue import heading
 
 _is_in_lobby = False
 _vehicle_changed_sub = None
+_scale_sub = False
 
 
 def start():
     """Called from mod entry point init(). Wire up event listeners."""
     g_playerEvents.onAccountBecomePlayer += _on_lobby_entered
     g_playerEvents.onAvatarBecomePlayer += _on_battle_entered
+    _watch_screen()
     BigWorld.logInfo('StyleCatalogue', 'Core started, waiting for lobby.', '')
 
 
@@ -30,6 +33,7 @@ def stop():
     global _is_in_lobby, _vehicle_changed_sub
     g_playerEvents.onAccountBecomePlayer -= _on_lobby_entered
     g_playerEvents.onAvatarBecomePlayer -= _on_battle_entered
+    _unwatch_screen()
     _unsubscribe_vehicle_changed()
     preview.clear_preview()
     preview_screen.stop()
@@ -42,12 +46,114 @@ def stop():
     BigWorld.logInfo('StyleCatalogue', 'Core stopped.', '')
 
 
+def _watch_screen():
+    """Follow the shape of the screen.
+
+    Every window the mod puts up is placed by hand, from the screen's size
+    and the interface scale, and placed only when it is built or shown. A
+    new resolution, a switch between full screen and window, or a new
+    interface scale moves everything the mod measured itself against, and
+    leaves our windows where the old screen had them.
+
+    The client recreates the graphics device for a new resolution or a
+    switch between full screen and window, and then calls everything in
+    gui.g_guiResetters. Adding to that set is how the game's own views hear
+    about it, so the mod does the same rather than patching anything.
+
+    The interface scale is the exception: changing it in the settings does
+    not recreate the device, so the client has an event of its own for it.
+
+    Safe to call again: it is called at startup and once more in the
+    garage, because the settings are not necessarily up at startup.
+    """
+    global _scale_sub
+    try:
+        from gui import g_guiResetters
+        _drop_stale_resetters(g_guiResetters)
+        g_guiResetters.add(_on_screen_reset)
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Screen watch failed: %s' % e, '')
+    if not _scale_sub:
+        event = _scale_event()
+        if event is not None:
+            try:
+                event += _on_scale_changed
+                _scale_sub = True
+            except Exception as e:
+                BigWorld.logInfo('StyleCatalogue', 'Scale watch failed: %s' % e, '')
+
+
+def _unwatch_screen():
+    global _scale_sub
+    try:
+        from gui import g_guiResetters
+        _drop_stale_resetters(g_guiResetters)
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Screen unwatch failed: %s' % e, '')
+    if _scale_sub:
+        _scale_sub = False
+        event = _scale_event()
+        if event is not None:
+            try:
+                event -= _on_scale_changed
+            except Exception as e:
+                BigWorld.logInfo('StyleCatalogue', 'Scale unwatch failed: %s' % e, '')
+
+
+def _scale_event():
+    """The client's event for the interface scale settling on a new value."""
+    try:
+        from helpers import dependency
+        from skeletons.account_helpers.settings_core import ISettingsCore
+        return dependency.instance(ISettingsCore).interfaceScale.onScaleExactlyChanged
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'No interface scale event: %s' % e, '')
+        return None
+
+
+def _on_scale_changed(*args):
+    _on_screen_reset()
+
+
+def _drop_stale_resetters(resetters):
+    """Take ours out of the client's set, including one left behind by an
+    earlier load of this module: reloading it makes a new function object,
+    and the set would otherwise go on calling the old one for ever."""
+    for callback in [c for c in resetters
+                     if getattr(c, '__module__', None) == __name__]:
+        resetters.discard(callback)
+
+
+def _on_screen_reset():
+    """The graphics device was recreated: the screen has a new shape."""
+    if not _is_in_lobby:
+        return
+    # The client reports the new sizes over the moment that follows rather
+    # than at once, so the windows are placed again more than once.
+    for delay in (0.0, 0.5, 1.5):
+        BigWorld.callback(delay, _relayout)
+
+
+def _relayout():
+    # Worth a line in the log: a window in the wrong place is usually a
+    # screen the mod was never told about.
+    BigWorld.logInfo('StyleCatalogue', 'Screen is now %sx%s at scale %s.' % (
+        ui_bridge._screen_size() + (ui_bridge._ui_scale(),)), '')
+    for module in (ui_bridge, heading, menu_button):
+        try:
+            module.relayout()
+        except Exception as e:
+            BigWorld.logInfo('StyleCatalogue', 'Relayout of %s failed: %s' % (
+                module.__name__, e), '')
+
+
 def _on_lobby_entered():
     """Player entered the garage/lobby."""
     global _is_in_lobby
     _is_in_lobby = True
     BigWorld.logInfo('StyleCatalogue', 'Lobby entered, initializing style catalogue.', '')
     _subscribe_vehicle_changed()
+    _watch_screen()
     BigWorld.callback(1.0, _deferred_init)
 
 

@@ -58,12 +58,38 @@ only read when the client starts, so a new one needs a restart, not a reload.
   style on the preview screen, including what the footer button may do.
 
 **The page talks back** through three view model commands: `onPreview`,
-`onApply` and `onClose`.
+`onApply` and `onClose`. The hexagon is a separate page with two of its own,
+`onClick` and `onHover`.
 
 **Preview.** `preview_screen.open_preview` opens the game's own style preview
 screen (`event_dispatcher.showStylePreview`), or swaps the style in place when
 that screen is already open. A short timer notices when the player leaves the
 screen.
+
+**The hexagon** (`menu_button.py`) sits at the end of the garage's row of
+crew / vehicle / customization buttons and opens the panel. It cannot join
+that row: the three are a closed set in the client's compiled hangar bundle,
+which looks each id up in a fixed table and asserts on one it does not know.
+So it is a small window of our own, placed from measurements of the row and
+drawn with the game's own plate art. Three things about it are easy to get
+wrong:
+
+- **The window is the hexagon, and no bigger.** A Wulf window takes the
+  mouse over its whole rectangle whatever the page asks for with
+  `pointer-events`, so every spare pixel is a pixel of garage the player
+  cannot click, drag or rotate. The plate art is a hexagon filling 0.5333 by
+  0.6000 of a square canvas, so the window is that visible hexagon and the
+  art overflows it invisibly.
+- **The hover explanation is the game's own tooltip**, not one of ours:
+  `DecoratedTooltipWindow` around `SimpleTooltipContent`, which takes a
+  header and a body. Python opens it after the 400 ms the game itself waits.
+  Reimplementing it is not worth it - the panel, the type and the fade are
+  all details to get wrong.
+- **It follows the lobby's visible state.** The hangar view stays loaded
+  under every other screen, so asking whether it exists always says yes.
+  What tells the screens apart is `LobbyStateMachine.visibleState`: the
+  garage is `subScope/subLayer/hangar/{root}` and everything else has its
+  own. The hexagon subscribes to `onVisibleRouteChanged` to follow it.
 
 **Apply and Buy** never complete anything. Apply opens the customization
 screen with the style fitted. Buy opens that screen, or the product's page in
@@ -123,6 +149,74 @@ Things worth knowing:
 - `repl_connect.py --exec "echo(...)"` runs one-off code; `echo` answers to
   the terminal and to `game.log`.
 
+## Where the mod reaches into the client
+
+Three things are monkey-patched. They are the first to break when the client
+changes, so they are collected here; each is installed late, removed again,
+and wrapped so that a failure costs one feature rather than the garage.
+
+| What | Where | Why |
+| --- | --- | --- |
+| `HangarVehicleAppearance._getActiveOutfit` | `preview.py` | Dresses the garage tank in a style without buying it. The fallback preview, for when the game's preview screen is not used. |
+| `_StylePreviewStateProto.getNavigationDescription` | `preview_screen.py` | Puts the mod's name in the breadcrumb over the preview screen instead of "Style Preview". Returns the game's own text whenever the screen on display is not ours, so the game's own preview flows are untouched. |
+| `game.handleKeyEvent` | `ui_bridge.py` | Esc closes the panel and the preview screen together. Installed while the garage is up and taken out again for battle; if another mod has put its handler in front since, ours stays and passes every key on. |
+
+Note that older key hooks from earlier hot reloads stay chained in front
+until the client restarts, so a key you have just removed can appear to
+still work.
+
+Nothing is patched to follow the screen. The client recreates the graphics
+device for a new resolution or a switch between full screen and window, then
+calls everything in `gui.g_guiResetters`; `core.py` adds itself to that set,
+which is how the game's own views hear about it. The interface scale is the
+exception, because changing it recreates nothing, so `core.py` also listens
+to the client's `interfaceScale.onScaleExactlyChanged`. Both end in
+`relayout()` on each of the three windows. It runs three times, a moment
+apart: the client reports the new sizes over the moment that follows rather
+than at once, and the set is unordered, so the client's own scale manager
+may not have run yet when ours does. Registration sweeps out any resetter
+left behind by an earlier load of the module, which a hot reload would
+otherwise leave calling into dead code for ever.
+
+## The hangar's breakpoints
+
+The mod puts three windows on the screen and places all of them by hand, so
+it has to know where the garage puts its own furniture. The garage does not
+scale smoothly with the screen. It steps through five breakpoints and its
+stylesheet gives the same element a different size in each, in `rem`; at
+interface scale 1 one rem is one pixel, and the interface scale is the
+multiplier. `ui_bridge.breakpoint_name()` works out which one the screen is
+in, following `calculateMedia` in the client's hangar bundle.
+
+| breakpoint | needs | button box | plate art | centre to centre |
+| --- | --- | --- | --- | --- |
+| extraSmall | 1280x768 | 56 | 96 | 56 |
+| small | 1366x768 | 56 | 96 | 56 |
+| medium | 1600x900 | 56 | 96 | 56 |
+| large | 1920x1080 | 64 | 120 | 74 |
+| extraLarge | 2560x1440 | 64 | 120 | 74 |
+
+Two details are easy to get wrong. The client counts the breakpoints the
+screen's width reaches and those its height reaches, and lays the hangar out
+by whichever side reaches fewer, so a wide but short screen is laid out as a
+short one. But parts of the chrome ignore that and follow the width alone,
+through the client's `mediaLargeWidth` and `mediaExtraLargeWidth` classes;
+the top and bottom bars are among them, which is why `width_breakpoint()`
+exists beside `breakpoint_name()`.
+
+Numbers taken from the client's own stylesheets carry the rule they came
+from in a comment, so they can be checked against the client again after a
+patch. The one number that is measured rather than read is how high the
+button row sits above the foot of the screen: the row sits on top of the
+loadout panel, the carousel and the footer, each with breakpoint sizes of
+its own, so reconstructing it would mean reconstructing the whole bottom of
+the garage.
+
+Nothing is placed once. A new resolution, a switch between full screen and
+window, and a new interface scale all move everything the mod measured
+itself against; see the relayout note under "Where the mod reaches into the
+client".
+
 ## Gameface notes
 
 Gameface is not a browser. What this mod ran into:
@@ -133,7 +227,11 @@ Gameface is not a browser. What this mod ran into:
   measuring is deferred with two `requestAnimationFrame` calls.
 - View model string properties can arrive wrapped as `{ value: ... }`.
 - The view sizes itself: the page calls `viewEnv.resizeViewPx`, and scales by
-  `viewEnv.getScale()` for the interface scale setting.
+  `viewEnv.getScale()` for the interface scale setting. `getScale` is the
+  interface scale and nothing more: for the mod's views one rem is one pixel
+  at scale 1, whatever the resolution. The garage's own sizes change with
+  the resolution because its stylesheet says so, not because the engine
+  scales it; see "The hangar's breakpoints".
 - Game images are addressed as `img://gui/maps/icons/...`, the mod's own
   files as `coui://gui/gameface/style_catalogue/...`.
 
@@ -142,7 +240,9 @@ Gameface is not a browser. What this mod ran into:
 - **Icons come from the game.** Every icon in the panel is a file from the
   client's `gui/maps/icons`, addressed at run time. The repository contains no
   game assets, and should not gain any.
-- **Every icon explains itself** on hover, through a `data-tip` attribute.
+- **Every icon explains itself** on hover. Inside the panel that is a
+  `data-tip` attribute; the garage hexagon uses the game's own tooltip
+  window instead, so that it matches the buttons beside it.
 - **The mod does not act for the player.** No purchase, and no change to a
   tank, without the player confirming on one of the game's own screens.
 - **Client code is Python 2.7.** No f-strings, no type hints, `unicode` and
