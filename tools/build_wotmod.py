@@ -3,7 +3,8 @@
 Build or install the Style Catalogue mod.
 
     python tools/build_wotmod.py
-        Build build/com.github.style_catalogue_<version>.wotmod, the package
+        Build build/com.github.style_catalogue_<version>_wot_<client>.wotmod,
+        the package
         players copy into <game>/mods/<client version>/.
 
     python tools/build_wotmod.py --dev --wot-path "D:\\Games\\World_of_Tanks_EU"
@@ -43,6 +44,14 @@ import zipfile
 
 MOD_ID = 'com.github.style_catalogue'
 MOD_VERSION = '0.1.0'
+
+# The client this build is made and tested against. It goes in the package's
+# name and description, because a .wotmod is installed under
+# <game>/mods/<client version>/ and the client's Python and its Gameface
+# views change between versions. Read the client's own from its version.xml:
+# <version> v.2.4.2.1 #1011 </version>. Bump this when the mod is tested on
+# a newer client.
+WOT_VERSION = '2.4.2.1'
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOD_DIR = os.path.join(PROJECT_ROOT, 'mod')
@@ -92,7 +101,7 @@ META_XML = '''<?xml version="1.0" encoding="utf-8"?>
     <id>{id}</id>
     <version>{version}</version>
     <name>Style Catalogue</name>
-    <description>Browse and preview tank styles in the garage.</description>
+    <description>Browse and preview tank styles in the garage. For World of Tanks {wot}.</description>
 </root>
 '''
 
@@ -145,7 +154,7 @@ def build_wotmod(python27):
     """Build the .wotmod package and return its path."""
     _makedirs(BUILD_DIR)
     tmp_dir = os.path.join(BUILD_DIR, 'tmp')
-    wotmod_name = '%s_%s.wotmod' % (MOD_ID, MOD_VERSION)
+    wotmod_name = '%s_%s_wot_%s.wotmod' % (MOD_ID, MOD_VERSION, WOT_VERSION)
     wotmod_path = os.path.join(BUILD_DIR, wotmod_name)
     print('Building %s ...' % wotmod_name)
 
@@ -166,7 +175,8 @@ def build_wotmod(python27):
             folders.add('/'.join(parts[:i]) + '/')
 
     with zipfile.ZipFile(wotmod_path, 'w', zipfile.ZIP_STORED) as zf:
-        zf.writestr('meta.xml', META_XML.format(id=MOD_ID, version=MOD_VERSION))
+        zf.writestr('meta.xml', META_XML.format(
+            id=MOD_ID, version=MOD_VERSION, wot=WOT_VERSION))
         for folder in sorted(folders):
             zf.writestr(zipfile.ZipInfo(folder), b'')
         for name, path in entries:

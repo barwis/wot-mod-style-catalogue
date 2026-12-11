@@ -55,7 +55,7 @@ The Lesta client is not supported.
 
 ## Install
 
-1. Build `com.github.style_catalogue_<version>.wotmod` (see
+1. Build `com.github.style_catalogue_<version>_wot_<client version>.wotmod` (see
    [Building](#building)), or take it from this repository's releases if one
    has been published.
 2. Copy it into `<game folder>/mods/<client version>/`, for example
@@ -190,7 +190,9 @@ or 3.
 python tools/build_wotmod.py
 ```
 
-writes `build/com.github.style_catalogue_<version>.wotmod`. If the script
+writes `build/com.github.style_catalogue_<version>_wot_<client version>.wotmod`,
+where the client version is the one the mod is built against, `WOT_VERSION` in
+the script. If the script
 cannot find Python 2.7, pass `--python27 <path to python.exe>` or set the
 `PYTHON27` environment variable.
 
