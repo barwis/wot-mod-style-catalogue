@@ -1,4 +1,4 @@
-# Developing Styles Browser
+# Developing Style Catalogue
 
 How the mod is put together, and how to change it without restarting the
 client for every edit.
@@ -8,8 +8,8 @@ client for every edit.
 ```
 mod/                                  what ships, laid out as the game's res/ folder
   scripts/client/gui/mods/
-    mod_styles_browser.py             entry point: init() and fini(), nothing else
-    styles_browser/
+    mod_style_catalogue.py             entry point: init() and fini(), nothing else
+    style_catalogue/
       core.py                         lifecycle, events, what Apply and Buy do
       styles_data.py                  the style list, from the game's item caches
       shop.py                         offers on the customization screen; merges in the Store's
@@ -17,15 +17,18 @@ mod/                                  what ships, laid out as the game's res/ fo
       preview_screen.py               drives the game's style preview screen; builds the details
       preview.py                      fallback preview: dresses the garage tank directly
       heading.py                      the tank's heading shown over the preview screen
-      ui_bridge.py                    the panel's window, its view model, the F9 and Esc keys
-      hot_reload.py                   development: reload everything in a running client
-  gui/gameface/styles_browser/
+      menu_button.py                  the hexagon in the garage that opens the panel
+      ui_bridge.py                    the panel's window, its view model, the Esc key
+  gui/gameface/style_catalogue/
     index.html, styles.css, app.js    the panel
     heading.html, heading.css, heading.js   the heading
+    button.html, button.css, button.js      the hexagon
     _data.js                          placeholder; the running game writes the real one
-  gui/gen_resources/styles_browser.json   registers the two layouts with the client
-dev/                                  never shipped
-  scripts/client/gui/mods/mod_debug_repl.py   a REPL inside the game, for development
+  gui/gen_resources/style_catalogue.json   registers the three layouts with the client
+dev/                                  never shipped; same layout as mod/
+  scripts/client/gui/mods/
+    mod_debug_repl.py                 a REPL inside the game, for development
+    style_catalogue/hot_reload.py      reloads the whole mod in a running client
 tools/
   build_wotmod.py                     builds the .wotmod, or installs into res_mods
   repl_connect.py                     sends code to the REPL; --reload hot-reloads the mod
@@ -37,15 +40,16 @@ The game loads every `scripts/client/gui/mods/mod_*.pyc` at start and calls
 its `init()`. The entry point hands over to `core`, which waits for the garage.
 
 **The panel** is a Gameface (HTML, CSS, JS) view in its own Wulf window.
-`gui/gen_resources/styles_browser.json` gives the two pages layout ids, which
-Python reads as `R.mods.styles_browser.views.main()` and `.heading()`. The
-client has done this natively since 2.4.1.
+`gui/gen_resources/style_catalogue.json` gives the three pages layout ids,
+which Python reads as `R.mods.style_catalogue.views.main()`, `.heading()` and
+`.button()`. The client has done this natively since 2.4.1. Layout ids are
+only read when the client starts, so a new one needs a restart, not a reload.
 
 **Data reaches the page in two ways:**
 
 - The style catalogue (about 1,500 styles) is too big to push through the
   view model on every change. `ui_bridge` writes it as
-  `res_mods/<version>/gui/gameface/styles_browser/_data.js`, which
+  `res_mods/<version>/gui/gameface/style_catalogue/_data.js`, which
   `index.html` loads with a script tag. The page reads it once, when its
   window is created.
 - Everything that changes is sent through the view model as two JSON strings.
@@ -86,9 +90,9 @@ python tools/build_wotmod.py --dev --repl --wot-path "D:\Games\World_of_Tanks_EU
 ```
 
 This copies the mod into `<game>/res_mods/<client version>/` as `.py` plus
-`.pyc`. Files in `res_mods` take precedence over packages, so remove any
+`.pyc`, together with `hot_reload.py` from `dev/`. Files in `res_mods` take precedence over packages, so remove any
 installed `.wotmod` of the mod first. Start the game; the mod writes lines
-tagged `[StylesBrowser]` to `<game>/game.log`.
+tagged `[StyleCatalogue]` to `<game>/game.log`.
 
 `--repl` also installs `mod_debug_repl`. **It runs any Python code sent to
 127.0.0.1:2222, with no authentication.** It is for your own development
@@ -131,7 +135,7 @@ Gameface is not a browser. What this mod ran into:
 - The view sizes itself: the page calls `viewEnv.resizeViewPx`, and scales by
   `viewEnv.getScale()` for the interface scale setting.
 - Game images are addressed as `img://gui/maps/icons/...`, the mod's own
-  files as `coui://gui/gameface/styles_browser/...`.
+  files as `coui://gui/gameface/style_catalogue/...`.
 
 ## Conventions
 
@@ -146,17 +150,42 @@ Gameface is not a browser. What this mod ran into:
 - Calls into the client are wrapped so that a change in the client breaks one
   feature and logs a line, rather than breaking the garage.
 
-## Building a release
+## What goes into a release
 
-```
-python tools/build_wotmod.py
-```
+Players get one file, the `.wotmod` package. It is built, not committed:
+`build/` is ignored by git, and the package is attached to a release instead.
 
-A `.wotmod` is a ZIP archive stored without compression, with `meta.xml` at
-its root and the files under `res/`. The script compiles each `.py` with
-Python 2.7 and records a path relative to `res/` in the `.pyc`, so no folder
-names from your machine end up in the package. The version is `MOD_VERSION`
-in `tools/build_wotmod.py`.
+The package holds only what the game needs: `meta.xml`, the compiled modules
+from `mod/scripts` and the panel's files from `mod/gui`. The lists are
+`PYTHON_FILES` and `RESOURCE_FILES` in `tools/build_wotmod.py`. Left out:
 
-Before publishing a build, install the package on a client that has no
-development install in `res_mods` and check the panel there.
+- `tools/` and `docs/`, the README and the licence
+- everything in `dev/`: the REPL and hot reload
+- the `.py` sources (the game loads the `.pyc` files)
+
+After writing the package, the build script checks it against those lists and
+stops if it finds an extra file, a missing file, a compressed entry or a
+development file.
+
+## Publishing a release
+
+1. Set `MOD_VERSION` in `tools/build_wotmod.py`.
+2. Build:
+
+   ```
+   python tools/build_wotmod.py
+   ```
+
+   A `.wotmod` is a ZIP archive stored without compression, with `meta.xml`
+   at its root and the files under `res/`. Each `.py` is compiled with Python
+   2.7, and the path recorded in the `.pyc` is relative to `res/`, so no
+   folder names from your machine end up in the package. The script prints
+   the package's SHA-256 for the release notes.
+3. Test the package itself. On a client with **no development install** of
+   the mod in `res_mods` (delete `scripts/client/gui/mods/mod_style_catalogue.*`,
+   `mod_debug_repl.*`, the `style_catalogue` folders and
+   `gui/gen_resources/style_catalogue.json` there), copy the package into
+   `<game>/mods/<client version>/`, start the game and go through the panel:
+   both tabs, a preview, Apply, Buy.
+4. Commit, tag the commit `v<version>`, and create a release from the tag
+   with the `.wotmod` attached.

@@ -25,10 +25,10 @@ import socket
 import sys
 
 END_MARK = b'\n---END---\n'
-RELOAD = ('from gui.mods.styles_browser import hot_reload\n'
+RELOAD = ('from gui.mods.style_catalogue import hot_reload\n'
           'reload(hot_reload)\n'
           'hot_reload.reload_all()\n'
-          'echo("Hot reload requested; see [StylesBrowser] lines in the game log.")\n')
+          'echo("Hot reload requested; see [StyleCatalogue] lines in the game log.")\n')
 
 
 def send(code, host, port, timeout):
@@ -57,7 +57,7 @@ def send(code, host, port, timeout):
 def main():
     parser = argparse.ArgumentParser(description='Send Python code to the in-game development REPL')
     what = parser.add_mutually_exclusive_group(required=True)
-    what.add_argument('--reload', action='store_true', help='hot-reload the Styles Browser mod')
+    what.add_argument('--reload', action='store_true', help='hot-reload the Style Catalogue mod')
     what.add_argument('--exec', dest='code', help='run this Python 2.7 code in the game')
     what.add_argument('--file', help='run the Python 2.7 code in this file in the game')
     parser.add_argument('--host', default='127.0.0.1', help='REPL host (default: 127.0.0.1)')

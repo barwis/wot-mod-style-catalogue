@@ -39,7 +39,7 @@ try:
 
     _HAS_API = True
 except ImportError as e:
-    BigWorld.logInfo('StylesBrowser', 'Preview API import failed: %s' % str(e), '')
+    BigWorld.logInfo('StyleCatalogue', 'Preview API import failed: %s' % str(e), '')
 
 
 def preview_style(style_id):
@@ -50,7 +50,7 @@ def preview_style(style_id):
     global _preview_outfit, _preview_style_id
 
     if not _HAS_API:
-        BigWorld.logInfo('StylesBrowser', 'Preview not available (missing API).', '')
+        BigWorld.logInfo('StyleCatalogue', 'Preview not available (missing API).', '')
         return False
 
     if style_id is None:
@@ -61,7 +61,7 @@ def preview_style(style_id):
     try:
         vehicle = g_currentVehicle.item
         if vehicle is None:
-            BigWorld.logInfo('StylesBrowser', 'No vehicle selected.', '')
+            BigWorld.logInfo('StyleCatalogue', 'No vehicle selected.', '')
             return False
 
         vDesc = vehicle.descriptor
@@ -69,7 +69,7 @@ def preview_style(style_id):
         # Look up the style descriptor
         c20 = g_cache.customization20()
         if style_id not in c20.styles:
-            BigWorld.logInfo('StylesBrowser', 'Style %d not found in cache.' % style_id, '')
+            BigWorld.logInfo('StyleCatalogue', 'Style %d not found in cache.' % style_id, '')
             return False
 
         style_desc = c20.styles[style_id]
@@ -106,11 +106,11 @@ def preview_style(style_id):
         _install_patch()
         g_currentVehicle.refreshModel(_preview_outfit)
 
-        BigWorld.logInfo('StylesBrowser', 'Previewing style %d.' % style_id, '')
+        BigWorld.logInfo('StyleCatalogue', 'Previewing style %d.' % style_id, '')
         return True
 
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Preview failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Preview failed: %s' % str(e), '')
         _preview_outfit = None
         _preview_style_id = None
         return False
@@ -129,9 +129,9 @@ def clear_preview():
         try:
             g_currentVehicle.refreshModel(None)
         except Exception as e:
-            BigWorld.logInfo('StylesBrowser', 'Model refresh failed: %s' % str(e), '')
+            BigWorld.logInfo('StyleCatalogue', 'Model refresh failed: %s' % str(e), '')
 
-    BigWorld.logInfo('StylesBrowser', 'Preview cleared.', '')
+    BigWorld.logInfo('StyleCatalogue', 'Preview cleared.', '')
     return True
 
 

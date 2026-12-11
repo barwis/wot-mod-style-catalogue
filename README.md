@@ -1,9 +1,10 @@
-# Styles Browser
+# Style Catalogue
 
 A garage mod for World of Tanks that lists the styles for the tank you have
 selected in one side panel, and shows any of them on the tank with one click.
 
-Press **F9** in the garage. The panel opens on the right; click a style and the
+In the garage, click the open-book hexagon beside the crew, vehicle and
+customization buttons. The panel opens on the right; click a style and the
 game's own style preview screen shows it on your tank.
 
 ![The panel beside the game's style preview screen](docs/screenshot-preview.jpg)
@@ -27,7 +28,8 @@ game's own style preview screen shows it on your tank.
   You confirm it there, as usual.
 - **Buy** opens the place that sells the style: the customization screen or
   the style's page in the Store. A style sold in several ways (for gold, for
-  bonds, in a bundle) gets a short list to pick from.
+  bonds, in a bundle) gets a short list to pick from; see
+  [Styles sold in more than one way](#styles-sold-in-more-than-one-way).
 
 <img src="docs/screenshot-shop.jpg" alt="The Shop tab: styles on sale for the selected tank, with prices in gold, credits and bonds" width="320">
 
@@ -49,7 +51,7 @@ The Lesta client is not supported.
 
 ## Install
 
-1. Build `com.github.styles_browser_<version>.wotmod` (see
+1. Build `com.github.style_catalogue_<version>.wotmod` (see
    [Building](#building)), or take it from this repository's releases if one
    has been published.
 2. Copy it into `<game folder>/mods/<client version>/`, for example
@@ -57,7 +59,7 @@ The Lesta client is not supported.
 3. Start the game.
 
 To remove the mod, delete that file and the folder
-`<game folder>/res_mods/<client version>/gui/gameface/styles_browser/`
+`<game folder>/res_mods/<client version>/gui/gameface/style_catalogue/`
 (see [What the mod reads and writes](#what-the-mod-reads-and-writes)).
 
 After a game update, move the file to the new version's folder. A new client
@@ -67,13 +69,55 @@ version can break the mod; see [Status](#status).
 
 | Action | Result |
 | --- | --- |
-| **F9** | Opens or closes the panel. It opens on the Owned tab, with the preview screen on the style the tank is wearing. |
+| The open-book hexagon | Opens or closes the panel. It opens on the Owned tab, with the preview screen on the style the tank is wearing. |
 | **Esc**, or the panel's close button | Closes the panel and the preview screen: back to the garage. |
 | Click a style | Shows it on the preview screen. |
 | **Apply** (Owned tab) | Opens the customization screen with the style fitted. |
 | **Buy** (Shop tab) | Opens the screen or Store page that sells the style, or a list when there are several. |
 
 Hovering over an icon or a price explains it.
+
+## Styles sold in more than one way
+
+The game often sells the same style in several ways at once. A style can be
+on sale on its own for gold in the Store, on its own for bonds in the bond
+store, on the customization screen, and inside a bundle with other items.
+The Shop tab shows all of them.
+
+**On the card**, each offer has its own price with its currency's icon, up to
+three per card:
+
+- A price marked **bundle** is the price of a whole bundle that contains the
+  style, not of the style alone.
+- A discounted offer shows the old price struck through before the new one.
+- A price you cannot pay right now is red.
+
+Hovering over a price says where the offer is sold.
+
+**The Buy button** depends on how many offers the style has:
+
+- One offer: Buy opens the place that sells it.
+- Several offers: Buy opens a short list, one row per offer, with the style
+  on its own first and the bundles after it.
+
+For a style sold for bonds and also in a bundle, the list looks like this:
+
+| Price | Where |
+| --- | --- |
+| 450 bonds | Bond store |
+| 1,600 gold | Bundle: *name of the bundle* |
+
+The other rows you can meet are **Store** (the style on its own, for gold) and
+**Customization screen** (with "for N battles" when it is a rental).
+
+Click a row to open that offer: the style's page or the bundle's page in the
+Store, or the customization screen with the style picked. A bundle's page
+lists everything else that comes with it. Click anywhere else to put the list
+away.
+
+The mod shows what each offer costs; it does not judge which is the better
+deal. As everywhere else, nothing is bought until you confirm on the game's
+own screen.
 
 ## What the mod reads and writes
 
@@ -99,7 +143,7 @@ others:
 The lists are kept for 15 minutes and read again when the panel is opened
 after that. The mod does not log or store the token, sends it nowhere else,
 and never calls anything that buys. All of this is in one file:
-[`store.py`](mod/scripts/client/gui/mods/styles_browser/store.py).
+[`store.py`](mod/scripts/client/gui/mods/style_catalogue/store.py).
 
 These Store requests are **not a documented, public interface**. Wargaming has
 not reviewed or approved this mod. Whether a mod may read the Store's lists
@@ -109,7 +153,7 @@ the Shop tab then lists only the styles sold on the customization screen, and
 says so.
 
 **On disk**, the mod writes one file, in the game folder:
-`res_mods/<client version>/gui/gameface/styles_browser/_data.js`. It holds the
+`res_mods/<client version>/gui/gameface/style_catalogue/_data.js`. It holds the
 style list the panel shows, including which styles you own. It never leaves
 your computer.
 
@@ -142,7 +186,7 @@ or 3.
 python tools/build_wotmod.py
 ```
 
-writes `build/com.github.styles_browser_<version>.wotmod`. If the script
+writes `build/com.github.style_catalogue_<version>.wotmod`. If the script
 cannot find Python 2.7, pass `--python27 <path to python.exe>` or set the
 `PYTHON27` environment variable.
 

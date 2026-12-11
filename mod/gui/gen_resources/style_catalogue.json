@@ -1,0 +1,29 @@
+[
+  {
+    "path": "coui://gui/gameface/style_catalogue/index.html",
+    "type": "Layout",
+    "id": "R.mods.style_catalogue.views.main",
+    "parameters": {
+      "entrance": "style_catalogue_main",
+      "impl": "gameface"
+    }
+  },
+  {
+    "path": "coui://gui/gameface/style_catalogue/heading.html",
+    "type": "Layout",
+    "id": "R.mods.style_catalogue.views.heading",
+    "parameters": {
+      "entrance": "style_catalogue_heading",
+      "impl": "gameface"
+    }
+  },
+  {
+    "path": "coui://gui/gameface/style_catalogue/button.html",
+    "type": "Layout",
+    "id": "R.mods.style_catalogue.views.button",
+    "parameters": {
+      "entrance": "style_catalogue_button",
+      "impl": "gameface"
+    }
+  }
+]

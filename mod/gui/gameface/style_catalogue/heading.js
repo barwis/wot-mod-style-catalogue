@@ -1,5 +1,5 @@
 /**
- * Styles Browser - the tank's heading over the game's preview screen.
+ * Style Catalogue - the tank's heading over the game's preview screen.
  * It shows what the game sends in the view model's "payload": tier, class,
  * name and experience of the tank the style is previewed on.
  */

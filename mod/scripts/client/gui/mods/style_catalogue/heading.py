@@ -21,7 +21,7 @@ _TOP = 140
 
 
 def _log(msg):
-    BigWorld.logInfo('StylesBrowser', 'Heading: %s' % msg, '')
+    BigWorld.logInfo('StyleCatalogue', 'Heading: %s' % msg, '')
 
 
 def info(vehicle):
@@ -90,10 +90,10 @@ def create():
         from frameworks.wulf import ViewFlags, ViewModel, ViewSettings, WindowFlags, WindowLayer
         from gui.impl.pub.view_impl import ViewImpl
         from gui.impl.pub.window_impl import WindowImpl
-        from gui.mods.styles_browser import ui_bridge
+        from gui.mods.style_catalogue import ui_bridge
 
         try:
-            layout_id = R.mods.styles_browser.views.heading()
+            layout_id = R.mods.style_catalogue.views.heading()
         except Exception:
             layout_id = None
         if not layout_id:
@@ -116,7 +116,7 @@ def create():
 
         _model = _HeadingModel(_payload)
         view = ViewImpl(ViewSettings(layoutID=layout_id, flags=ViewFlags.VIEW, model=_model))
-        kwargs = dict(content=view, layer=WindowLayer.WINDOW, name='StylesBrowserHeading')
+        kwargs = dict(content=view, layer=WindowLayer.WINDOW, name='StyleCatalogueHeading')
         parent = ui_bridge._get_parent_window()
         if parent is not None:
             kwargs['parent'] = parent
@@ -152,7 +152,7 @@ def show(data):
         return
     _wanted = True
     try:
-        from gui.mods.styles_browser import ui_bridge
+        from gui.mods.style_catalogue import ui_bridge
         scale = ui_bridge._ui_scale()
         payload = dict(data)
         payload['width'] = int(round(_WIDTH * scale))
@@ -191,7 +191,7 @@ def hide():
 
 
 def _place():
-    from gui.mods.styles_browser import ui_bridge
+    from gui.mods.style_catalogue import ui_bridge
     scale = ui_bridge._ui_scale()
     screen_w = ui_bridge._screen_size()[0]
     width = int(round(_WIDTH * scale))

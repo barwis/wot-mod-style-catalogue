@@ -1,4 +1,4 @@
-/* WoT Styles Browser - Panel-sized Wulf Window overlay (right side)
+/* WoT Style Catalogue - Panel-sized Wulf Window overlay (right side)
    Gameface-compatible: no CSS variables, no hsl(), no backdrop-filter, no :not() */
 
 html, body {
@@ -10,7 +10,7 @@ html, body {
     overflow: hidden;
 }
 
-#styles-browser {
+#style-catalogue {
     position: relative;
     width: 420px;
     height: 1080px;
@@ -28,26 +28,26 @@ html, body {
     box-sizing: border-box;
 }
 
-#styles-browser * {
+#style-catalogue * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
-#styles-browser .panel-header {
+#style-catalogue .panel-header {
     padding: 14px 16px 12px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     flex-shrink: 0;
 }
 
-#styles-browser .header-title-row {
+#style-catalogue .header-title-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
 }
 
-#styles-browser h1 {
+#style-catalogue h1 {
     font-size: 18px;
     font-weight: 700;
     color: #f2efe6;
@@ -57,7 +57,7 @@ html, body {
     padding: 0;
 }
 
-#styles-browser .btn-close {
+#style-catalogue .btn-close {
     width: 28px;
     height: 28px;
     background: rgba(255, 255, 255, 0.04);
@@ -73,23 +73,23 @@ html, body {
     justify-content: center;
 }
 
-#styles-browser .btn-close:hover {
+#style-catalogue .btn-close:hover {
     background: rgba(255, 255, 255, 0.14);
     border-color: rgba(255, 255, 255, 0.4);
     color: #ffffff;
 }
 
-#styles-browser .controls {
+#style-catalogue .controls {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
-#styles-browser .input-wrap {
+#style-catalogue .input-wrap {
     position: relative;
 }
 
-#styles-browser .input-label {
+#style-catalogue .input-label {
     position: absolute;
     left: 11px;
     top: 8px;
@@ -98,7 +98,7 @@ html, body {
     pointer-events: none;
 }
 
-#styles-browser .search-input {
+#style-catalogue .search-input {
     width: 100%;
     padding: 7px 10px;
     background: rgba(0, 0, 0, 0.22);
@@ -110,17 +110,17 @@ html, body {
     outline: none;
 }
 
-#styles-browser .search-input:focus {
+#style-catalogue .search-input:focus {
     border-color: rgba(255, 255, 255, 0.5);
 }
 
-#styles-browser .filters {
+#style-catalogue .filters {
     display: flex;
     gap: 4px;
     flex-wrap: wrap;
 }
 
-#styles-browser .filter-btn {
+#style-catalogue .filter-btn {
     padding: 5px 12px;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.13);
@@ -135,19 +135,19 @@ html, body {
     min-height: 28px;
 }
 
-#styles-browser .filter-btn:hover {
+#style-catalogue .filter-btn:hover {
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.3);
     color: #ffffff;
 }
 
-#styles-browser .filter-btn.active {
+#style-catalogue .filter-btn.active {
     background: rgba(255, 255, 255, 0.16);
     border-color: rgba(255, 255, 255, 0.55);
     color: #ffffff;
 }
 
-#styles-browser .styles-list {
+#style-catalogue .styles-list {
     flex: 1;
     overflow-y: auto;
     padding: 10px 18px 10px 12px;
@@ -156,7 +156,7 @@ html, body {
 /* The list's scrollbar, as on the game's own lists: a thin track with a
    wider thumb. It sits in the list's right margin and is shown only when
    the list is longer than its box. */
-#styles-browser .list-scroll {
+#style-catalogue .list-scroll {
     position: absolute;
     right: 0;
     top: 0;
@@ -167,7 +167,7 @@ html, body {
     z-index: 5;
 }
 
-#styles-browser .list-scroll-track {
+#style-catalogue .list-scroll-track {
     position: absolute;
     left: 8px;
     top: 0;
@@ -176,7 +176,7 @@ html, body {
     background: rgba(255, 255, 255, 0.09);
 }
 
-#styles-browser .list-scroll-thumb {
+#style-catalogue .list-scroll-thumb {
     position: absolute;
     left: 7px;
     top: 0;
@@ -185,12 +185,12 @@ html, body {
     background: rgba(255, 255, 255, 0.34);
 }
 
-#styles-browser .list-scroll:hover .list-scroll-thumb,
-#styles-browser .list-scroll.dragging .list-scroll-thumb {
+#style-catalogue .list-scroll:hover .list-scroll-thumb,
+#style-catalogue .list-scroll.dragging .list-scroll-thumb {
     background: rgba(255, 255, 255, 0.62);
 }
 
-#styles-browser .style-card {
+#style-catalogue .style-card {
     position: relative;
     background: rgba(255, 255, 255, 0.035);
     border: 1px solid rgba(255, 255, 255, 0.13);
@@ -201,29 +201,29 @@ html, body {
     min-height: 60px;
 }
 
-#styles-browser .style-card .card-thumb,
-#styles-browser .style-card .card-overlay {
+#style-catalogue .style-card .card-thumb,
+#style-catalogue .style-card .card-overlay {
     border-radius: 0;
 }
 
-#styles-browser .style-card:hover {
+#style-catalogue .style-card:hover {
     border-color: rgba(255, 255, 255, 0.34);
     background: rgba(255, 255, 255, 0.08);
 }
 
-#styles-browser .style-card.applied {
+#style-catalogue .style-card.applied {
     border: 1px solid rgba(252, 210, 139, 0.55);
     overflow: visible;
     margin-top: 12px;
 }
 
-#styles-browser .style-card.selected {
+#style-catalogue .style-card.selected {
     border: 1px solid rgba(255, 255, 255, 0.75);
     background: rgba(255, 255, 255, 0.1);
     box-shadow: 0 0 10px rgba(255, 255, 255, 0.12);
 }
 
-#styles-browser .card-thumb {
+#style-catalogue .card-thumb {
     position: absolute;
     top: 0;
     left: 0;
@@ -234,7 +234,7 @@ html, body {
     background-position: center;
 }
 
-#styles-browser .card-overlay {
+#style-catalogue .card-overlay {
     position: absolute;
     top: 0;
     left: 0;
@@ -244,7 +244,7 @@ html, body {
 }
 
 /* "3D" on the picture's corner. */
-#styles-browser .thumb-tag {
+#style-catalogue .thumb-tag {
     position: absolute;
     top: 5px;
     left: 5px;
@@ -259,7 +259,7 @@ html, body {
 }
 
 /* Gold edge: a style made for the current tank. */
-#styles-browser .specific-edge {
+#style-catalogue .specific-edge {
     position: absolute;
     top: 0;
     left: 0;
@@ -269,12 +269,12 @@ html, body {
     z-index: 2;
 }
 
-#styles-browser .style-card.specific .thumb-tag {
+#style-catalogue .style-card.specific .thumb-tag {
     left: 8px;
 }
 
 /* Headings between the styles for this tank and the rest. */
-#styles-browser .list-section {
+#style-catalogue .list-section {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -285,7 +285,7 @@ html, body {
 
 /* The tank's name as the game's vehicle lists write it: the game font,
    regular weight, in its own capitals. */
-#styles-browser .list-section-title {
+#style-catalogue .list-section-title {
     font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
     font-size: 18px;
     font-weight: 400;
@@ -294,27 +294,27 @@ html, body {
 }
 
 /* "ALL STYLES", as the game's list headings such as "ALL VEHICLES". */
-#styles-browser .section-all .list-section-title {
+#style-catalogue .section-all .list-section-title {
     font-weight: 700;
     color: #aeaba2;
     text-transform: uppercase;
     letter-spacing: 1px;
 }
 
-#styles-browser .list-section-count {
+#style-catalogue .list-section-count {
     margin-left: 8px;
     font-size: 13px;
     line-height: 22px;
     color: #9a978f;
 }
 
-#styles-browser .card-content {
+#style-catalogue .card-content {
     position: relative;
     z-index: 1;
     padding: 8px 12px 8px 142px;
 }
 
-#styles-browser .applied-marker {
+#style-catalogue .applied-marker {
     position: absolute;
     top: -40px;
     left: 50%;
@@ -325,7 +325,7 @@ html, body {
     z-index: 3;
 }
 
-#styles-browser .applied-hit {
+#style-catalogue .applied-hit {
     position: absolute;
     top: -9px;
     left: 50%;
@@ -335,7 +335,7 @@ html, body {
     z-index: 4;
 }
 
-#styles-browser .tip {
+#style-catalogue .tip {
     position: absolute;
     left: 0;
     top: 0;
@@ -352,7 +352,7 @@ html, body {
     z-index: 50;
 }
 
-#styles-browser .card-icons {
+#style-catalogue .card-icons {
     position: absolute;
     top: 6px;
     right: 8px;
@@ -362,12 +362,12 @@ html, body {
     z-index: 2;
 }
 
-#styles-browser .icon-warning {
+#style-catalogue .icon-warning {
     width: 21px;
     height: 18px;
 }
 
-#styles-browser .owned-count {
+#style-catalogue .owned-count {
     display: flex;
     align-items: center;
     gap: 3px;
@@ -378,22 +378,22 @@ html, body {
     border-radius: 1px;
 }
 
-#styles-browser .icon-garage {
+#style-catalogue .icon-garage {
     width: 20px;
     height: 16px;
 }
 
-#styles-browser .icon-close {
+#style-catalogue .icon-close {
     width: 24px;
     height: 24px;
 }
 
-#styles-browser .icon-editable {
+#style-catalogue .icon-editable {
     width: 16px;
     height: 16px;
 }
 
-#styles-browser .style-name {
+#style-catalogue .style-name {
     font-size: 15px;
     font-weight: 600;
     color: #f2efe6;
@@ -404,7 +404,7 @@ html, body {
     text-overflow: ellipsis;
 }
 
-#styles-browser .style-meta {
+#style-catalogue .style-meta {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -413,11 +413,11 @@ html, body {
     flex-wrap: wrap;
 }
 
-#styles-browser .style-season {
+#style-catalogue .style-season {
     color: #9a978f;
 }
 
-#styles-browser .style-badge {
+#style-catalogue .style-badge {
     padding: 1px 6px;
     border-radius: 1px;
     font-size: 10px;
@@ -426,68 +426,68 @@ html, body {
     letter-spacing: 0.3px;
 }
 
-#styles-browser .badge-owned {
+#style-catalogue .badge-owned {
     background: rgba(142, 200, 90, 0.12);
     color: #a5d27a;
 }
 
-#styles-browser .badge-applied {
+#style-catalogue .badge-applied {
     background: rgba(252, 210, 139, 0.12);
     color: #fcd28b;
 }
 
-#styles-browser .badge-historical {
+#style-catalogue .badge-historical {
     background: rgba(255, 255, 255, 0.12);
     color: #b9b6ad;
 }
 
-#styles-browser .badge-fictional {
+#style-catalogue .badge-fictional {
     background: rgba(226, 120, 176, 0.12);
     color: #e9a0c6;
 }
 
-#styles-browser .badge-nonhist {
+#style-catalogue .badge-nonhist {
     background: rgba(238, 140, 60, 0.12);
     color: #f0a868;
 }
 
-#styles-browser .badge-3d {
+#style-catalogue .badge-3d {
     background: rgba(120, 175, 230, 0.12);
     color: #9cc4ee;
 }
 
-#styles-browser .badge-progressive {
+#style-catalogue .badge-progressive {
     background: rgba(190, 130, 225, 0.12);
     color: #cda6ea;
 }
 
-#styles-browser .badge-editable {
+#style-catalogue .badge-editable {
     background: rgba(142, 200, 90, 0.12);
     color: #b3cf9c;
 }
 
-#styles-browser .badge-locked {
+#style-catalogue .badge-locked {
     background: rgba(255, 255, 255, 0.12);
     color: #a8a59c;
 }
 
-#styles-browser .badge-shop {
+#style-catalogue .badge-shop {
     background: rgba(252, 210, 139, 0.12);
     color: #fcd28b;
 }
 
-#styles-browser .badge-rented {
+#style-catalogue .badge-rented {
     background: rgba(238, 140, 60, 0.12);
     color: #e6a878;
 }
 
-#styles-browser .style-vehicles {
+#style-catalogue .style-vehicles {
     font-size: 12px;
     color: #b9b6ad;
     margin-top: 3px;
 }
 
-#styles-browser .style-price {
+#style-catalogue .style-price {
     font-size: 12px;
     margin-top: 4px;
     display: flex;
@@ -495,7 +495,7 @@ html, body {
     gap: 6px;
 }
 
-#styles-browser .price-gold {
+#style-catalogue .price-gold {
     color: #fecc88;
     font-weight: 600;
     display: flex;
@@ -503,7 +503,7 @@ html, body {
     gap: 4px;
 }
 
-#styles-browser .price-credits {
+#style-catalogue .price-credits {
     color: #c5cccc;
     font-weight: 600;
     display: flex;
@@ -511,73 +511,73 @@ html, body {
     gap: 4px;
 }
 
-#styles-browser .price-bonds {
+#style-catalogue .price-bonds {
     color: #cbc9d8;
     font-weight: 600;
     display: flex;
     align-items: center;
 }
 
-#styles-browser .style-price .price-chip {
+#style-catalogue .style-price .price-chip {
     margin-right: 10px;
 }
 
-#styles-browser .style-price .price-short {
+#style-catalogue .style-price .price-short {
     color: #e0503c;
 }
 
 /* The price before a discount. */
-#styles-browser .style-price .price-full {
+#style-catalogue .style-price .price-full {
     color: #8f8c84;
     font-weight: 400;
     text-decoration: line-through;
     margin-right: 5px;
 }
 
-#styles-browser .style-price .price-bundle {
+#style-catalogue .style-price .price-bundle {
     color: #b9b6ad;
     font-weight: 400;
     margin-left: 5px;
 }
 
 /* Nations, classes and tiers a style is limited to. */
-#styles-browser .style-vehicles.limits {
+#style-catalogue .style-vehicles.limits {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
 }
 
-#styles-browser .limits-label {
+#style-catalogue .limits-label {
     margin-right: 6px;
 }
 
-#styles-browser .limit-icon {
+#style-catalogue .limit-icon {
     display: flex;
     align-items: center;
     margin-right: 4px;
 }
 
-#styles-browser .limit-sep {
+#style-catalogue .limit-sep {
     margin: 0 6px 0 2px;
 }
 
-#styles-browser .limit-tiers {
+#style-catalogue .limit-tiers {
     color: #ece9df;
 }
 
 /* On the Shop tab while the Store's offers are loading, or failed. */
-#styles-browser .store-note {
+#style-catalogue .store-note {
     padding: 8px 16px;
     font-size: 12px;
     color: #b9b6ad;
 }
 
-#styles-browser .store-note.store-error {
+#style-catalogue .store-note.store-error {
     color: #e0a05c;
 }
 
 /* The offers of a style sold in several ways: opens above the Buy button. */
-#styles-browser .buy-menu {
+#style-catalogue .buy-menu {
     position: absolute;
     /* As wide as its rows need; its right edge is set to the Buy button's. */
     right: 16px;
@@ -590,7 +590,7 @@ html, body {
     z-index: 20;
 }
 
-#styles-browser .buy-row {
+#style-catalogue .buy-row {
     display: flex;
     align-items: center;
     min-height: 34px;
@@ -600,11 +600,11 @@ html, body {
     font-size: 13px;
 }
 
-#styles-browser .buy-row:hover {
+#style-catalogue .buy-row:hover {
     background: rgba(70, 70, 66, 0.85);
 }
 
-#styles-browser .buy-price {
+#style-catalogue .buy-price {
     min-width: 58px;
     margin-right: 14px;
     flex-shrink: 0;
@@ -613,38 +613,38 @@ html, body {
     font-weight: 600;
 }
 
-#styles-browser .buy-price .icon-currency {
+#style-catalogue .buy-price .icon-currency {
     margin-left: 4px;
 }
 
 /* Room for a struck-through price before a discount. */
-#styles-browser .buy-menu.discounts .buy-price {
+#style-catalogue .buy-menu.discounts .buy-price {
     min-width: 104px;
 }
 
-#styles-browser .buy-row .price-short {
+#style-catalogue .buy-row .price-short {
     color: #e0503c;
 }
 
-#styles-browser .buy-row .price-full {
+#style-catalogue .buy-row .price-full {
     color: #8f8c84;
     font-weight: 400;
     text-decoration: line-through;
     margin-right: 5px;
 }
 
-#styles-browser .buy-text {
+#style-catalogue .buy-text {
     color: #e9e6da;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-#styles-browser .btn-action .icon-currency {
+#style-catalogue .btn-action .icon-currency {
     margin-left: 5px;
 }
 
-#styles-browser .icon-currency {
+#style-catalogue .icon-currency {
     width: 16px;
     height: 16px;
     vertical-align: middle;
@@ -652,22 +652,22 @@ html, body {
 }
 
 /* Does not fit the current vehicle: disabled, so it does not react. */
-#styles-browser .style-card.incompatible,
-#styles-browser .style-card.incompatible:hover {
+#style-catalogue .style-card.incompatible,
+#style-catalogue .style-card.incompatible:hover {
     opacity: 0.4;
     cursor: default;
     border-color: rgba(255, 255, 255, 0.13);
     background: rgba(255, 255, 255, 0.035);
 }
 
-#styles-browser .empty-state {
+#style-catalogue .empty-state {
     text-align: center;
     padding: 40px 20px;
     color: #9a978f;
     font-size: 14px;
 }
 
-#styles-browser .panel-footer {
+#style-catalogue .panel-footer {
     padding: 10px 16px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
@@ -676,14 +676,14 @@ html, body {
     flex-shrink: 0;
 }
 
-#styles-browser #style-count {
+#style-catalogue #style-count {
     font-size: 12px;
     color: #b9b6ad;
 }
 
 /* Footer buttons, after the game's own pair: a dark outlined button and a
    light filled one for the main action. */
-#styles-browser .btn-action {
+#style-catalogue .btn-action {
     padding: 0 18px;
     min-width: 96px;
     min-height: 30px;
@@ -700,32 +700,32 @@ html, body {
     justify-content: center;
 }
 
-#styles-browser .btn-action:hover {
+#style-catalogue .btn-action:hover {
     background: rgba(70, 70, 66, 0.85);
     border-color: rgba(225, 223, 213, 0.7);
     color: #ffffff;
 }
 
-#styles-browser .footer-buttons {
+#style-catalogue .footer-buttons {
     display: flex;
     align-items: center;
 }
 
 /* Apply: opens the customization screen with the previewed style fitted. */
-#styles-browser .btn-apply {
+#style-catalogue .btn-apply {
     background: #c6c5bd;
     border-color: #e4e3db;
     color: #2a2926;
 }
 
-#styles-browser .btn-apply:hover {
+#style-catalogue .btn-apply:hover {
     background: #e2e1d9;
     border-color: #ffffff;
     color: #1a1917;
 }
 
-#styles-browser .btn-apply.disabled,
-#styles-browser .btn-apply.disabled:hover {
+#style-catalogue .btn-apply.disabled,
+#style-catalogue .btn-apply.disabled:hover {
     background: rgba(198, 197, 189, 0.18);
     border-color: rgba(198, 197, 189, 0.25);
     color: rgba(233, 230, 218, 0.35);
@@ -733,10 +733,10 @@ html, body {
 }
 
 /* The style on the game's preview screen. */
-#styles-browser .style-card.previewing {
+#style-catalogue .style-card.previewing {
     border-color: rgba(255, 255, 255, 0.75);
 }
 
-#styles-browser .style-card.applied .style-name {
+#style-catalogue .style-card.applied .style-name {
     color: #fcd28b;
 }

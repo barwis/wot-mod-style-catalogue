@@ -10,7 +10,7 @@ import BigWorld
 
 
 def _log(msg):
-    BigWorld.logInfo('StylesBrowser', 'Shop: %s' % msg, '')
+    BigWorld.logInfo('StyleCatalogue', 'Shop: %s' % msg, '')
 
 
 def is_owned(style):
@@ -114,7 +114,7 @@ def offers(style, with_store=True):
                 })
     if with_store:
         try:
-            from gui.mods.styles_browser import store
+            from gui.mods.style_catalogue import store
             for product in store.offers_for(style.id):
                 listed = dict(product)
                 listed['affordable'] = _can_pay(product['currency'], product['price'])

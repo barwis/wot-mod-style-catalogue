@@ -11,6 +11,11 @@ import BigWorld
 _ICONS = 'customization/'
 _MAX_VEHICLE_NAMES = 14
 
+# The breadcrumb over the preview screen says "Style Preview". While the
+# screen is ours it says the mod's name instead.
+_TITLE = u'Style Catalogue'
+_orig_navigation_description = None
+
 _active_style_id = None
 _last_style_id = None
 
@@ -25,7 +30,7 @@ _misses = 0
 
 
 def _log(msg):
-    BigWorld.logInfo('StylesBrowser', msg, '')
+    BigWorld.logInfo('StyleCatalogue', msg, '')
 
 
 def _u(value):
@@ -344,7 +349,7 @@ _CURRENCY_ICONS = {
 
 def _price_rows(style):
     """The prices of a style the player has none of and can buy."""
-    from gui.mods.styles_browser import shop
+    from gui.mods.style_catalogue import shop
     if shop.is_owned(style):
         return []
     rows = []
@@ -357,7 +362,7 @@ def _price_rows(style):
 
 def _offer_place(listed):
     """'Price in the bond store', 'Price of a bundle in the Store, until 18 Dec'."""
-    from gui.mods.styles_browser import shop
+    from gui.mods.style_catalogue import shop
     if listed['kind'] == 'exterior':
         if listed.get('rent'):
             return u'Price for %d battles on the customization screen' % listed['rent']
@@ -412,7 +417,7 @@ _IMAGE_SIZE = (226, 102)
 
 
 def _heading_info(vehicle):
-    from gui.mods.styles_browser import heading
+    from gui.mods.style_catalogue import heading
     return heading.info(vehicle)
 
 
@@ -478,7 +483,7 @@ def _apply_info(style, vehicle):
     def no(reason):
         return {'can': False, 'reason': reason}
 
-    from gui.mods.styles_browser import shop
+    from gui.mods.style_catalogue import shop
     in_garage = vehicle is not None and vehicle.isInInventory
     name = _u(vehicle.shortUserName) if vehicle is not None else u''
     if in_garage and vehicle.intCD in (style.getInstalledVehicles() or ()):
@@ -546,7 +551,7 @@ def _buy_offers(style, vehicle):
     """The offers behind the Buy buttons, in button order. The customization
     screen sells another copy to a player whose copies are all on other
     vehicles; the Store is only offered to a player with none at all."""
-    from gui.mods.styles_browser import shop
+    from gui.mods.style_catalogue import shop
     return shop.buttons(shop.offers(style, with_store=not shop.is_owned(style)))
 
 
@@ -715,6 +720,49 @@ def is_active():
     return _screen_open()
 
 
+def _state_proto():
+    """The client's base state class for every style preview screen."""
+    from gui.Scaleform.daapi.view.lobby.vehicle_preview import states
+    return states._StylePreviewStateProto
+
+
+def _install_title_patch():
+    """Take over the breadcrumb title of the style preview screen."""
+    global _orig_navigation_description
+    if _orig_navigation_description is not None:
+        return
+    try:
+        proto = _state_proto()
+        _orig_navigation_description = proto.getNavigationDescription
+        proto.getNavigationDescription = _patched_navigation_description
+    except Exception as e:
+        _orig_navigation_description = None
+        _log('Breadcrumb title patch failed: %s' % e)
+
+
+def _remove_title_patch():
+    """Give the breadcrumb title back to the game."""
+    global _orig_navigation_description
+    if _orig_navigation_description is None:
+        return
+    try:
+        _state_proto().getNavigationDescription = _orig_navigation_description
+    except Exception as e:
+        _log('Breadcrumb title restore failed: %s' % e)
+    _orig_navigation_description = None
+
+
+def _patched_navigation_description(state):
+    """The mod's name while the screen is ours, the game's text otherwise."""
+    if is_active():
+        try:
+            from gui.lobby_state_machine.states import LobbyStateDescription
+            return LobbyStateDescription(title=_TITLE)
+        except Exception as e:
+            _log('Breadcrumb title failed: %s' % e)
+    return _orig_navigation_description(state)
+
+
 def _swap_in_place(view, style, vehicle, descr):
     """Show another style on the screen that is already open."""
     from CurrentVehicle import g_currentPreviewVehicle
@@ -741,6 +789,12 @@ def open_preview(style_id):
     detail = build_detail(style, vehicle)
     descr = _description(style, detail)
     view = _find_view() if not style.isProgression else None
+    _install_title_patch()
+    # Claim the screen before asking for it: the breadcrumb title is read
+    # the moment the state is entered.
+    _active_style_id = style_id
+    _last_style_id = style_id
+    _opened_at = BigWorld.time()
     if view is not None and _swap_in_place(view, style, vehicle, descr):
         how = 'swapped in place'
     else:
@@ -750,9 +804,6 @@ def open_preview(style_id):
         else:
             event_dispatcher.showStylePreview(vehicle.intCD, style, descr)
         how = 'opened'
-        _opened_at = BigWorld.time()
-    _active_style_id = style_id
-    _last_style_id = style_id
     _start_watch()
     _log('Preview screen %s: style %s on %s' % (how, style_id, vehicle.name))
     return detail
@@ -803,7 +854,7 @@ def _watch():
             _active_style_id = None
             _log('Preview screen was closed by the player.')
             try:
-                from gui.mods.styles_browser import ui_bridge
+                from gui.mods.style_catalogue import ui_bridge
                 ui_bridge.publish_detail(None)
                 # The panel belongs to the preview screen: however the
                 # player left it (Esc, the Garage button), the panel goes too.
@@ -818,3 +869,4 @@ def stop():
     global _active_style_id
     _active_style_id = None
     _stop_watch()
+    _remove_title_patch()

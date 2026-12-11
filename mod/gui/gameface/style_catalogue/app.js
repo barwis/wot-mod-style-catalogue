@@ -1,5 +1,5 @@
 /**
- * Styles Browser - Gameface UI Controller
+ * Style Catalogue - Gameface UI Controller
  * Runs in its own Wulf Window. Python controls show/hide via Window.show()/hide().
  */
 (function () {
@@ -58,7 +58,7 @@
             // The game says how tall the panel may be: it has to stay
             // between the lobby's top and bottom bars.
             var h = panelHeight || Math.round(BASE_HEIGHT * scale);
-            var panel = document.getElementById('styles-browser');
+            var panel = document.getElementById('style-catalogue');
             if (panel) {
                 panel.style.width = w + 'px';
                 panel.style.height = h + 'px';
@@ -217,11 +217,11 @@
     }
 
     function init() {
-        panelEl = document.getElementById('styles-browser');
+        panelEl = document.getElementById('style-catalogue');
         listEl = document.getElementById('styles-list');
         searchEl = document.getElementById('search');
         countEl = document.getElementById('style-count');
-        filterBtns = document.querySelectorAll('#styles-browser .category-filters .filter-btn');
+        filterBtns = document.querySelectorAll('#style-catalogue .category-filters .filter-btn');
 
         var closeBtn = document.getElementById('btn-close');
         if (closeBtn) {
@@ -1034,7 +1034,7 @@
     }
 
     // -- Public API --
-    window.StylesBrowser = {
+    window.StyleCatalogue = {
         applyDetail: applyDetail,
         receiveData: receiveData,
         applyState: applyState,

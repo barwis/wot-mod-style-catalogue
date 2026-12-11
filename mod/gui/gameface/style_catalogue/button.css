@@ -1,0 +1,102 @@
+/*
+ * Style Catalogue - the hexagon in the garage, beside the game's own
+ * crew / vehicle / customization buttons.
+ *
+ * Every image here is a file from the game's own gui/maps/icons: the
+ * hexagon plate, its hover and opened states, and the icon. Nothing is
+ * drawn by the mod, and no art is shipped with it.
+ *
+ * The window is exactly the hexagon. A Wulf window takes the mouse over
+ * its whole rectangle whatever the page asks for with pointer-events, so
+ * any window that is bigger than what it draws is a hole in the garage:
+ * the player cannot click through it to the tank or anything else. The
+ * plate art is a hexagon filling 0.5333 by 0.6000 of a square canvas, so
+ * the art is drawn larger than this window and the window shows the middle
+ * of it; the script works out both sizes from the one the game sends.
+ */
+
+/* A size in pixels, not a percentage: a Gameface view that has not been
+   measured yet reports no height, and a percentage of that is nothing,
+   which would clip the hexagon out of sight. The script replaces these
+   with the scaled values as soon as the game sends them. */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 64px;
+    height: 72px;
+    background: transparent;
+    overflow: hidden;
+}
+
+/* In normal flow, with a real size: an absolutely positioned root would
+   leave the document measuring nothing, and Gameface would give the view a
+   1x1 surface to paint into. */
+#catalogue-button {
+    position: relative;
+    width: 64px;
+    height: 72px;
+}
+
+#hex {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 64px;
+    height: 72px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+/* The plate art is the full square canvas, centred on the window, so the
+   hexagon in the middle of it lands exactly on the window's edges. */
+.hex-bg {
+    position: absolute;
+    left: -28px;
+    top: -24px;
+    width: 120px;
+    height: 120px;
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: 100% 100%;
+}
+
+/* The plates cross-fade exactly as the game's own buttons do. */
+.hex-bg {
+    opacity: 0;
+    transition: opacity 0.12s linear;
+}
+
+#bg-normal {
+    opacity: 1;
+}
+
+#hex.is-hover #bg-normal,
+#hex.is-open #bg-normal {
+    opacity: 0;
+}
+
+#hex.is-hover #bg-hover {
+    opacity: 1;
+}
+
+#hex.is-open #bg-hover {
+    opacity: 0;
+}
+
+#hex.is-open #bg-opened {
+    opacity: 1;
+}
+
+/* The icon is centred on the hexagon, which is centred on the window. */
+.hex-icon {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 64px;
+    height: 64px;
+    margin-left: -32px;
+    margin-top: -32px;
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: contain;
+}

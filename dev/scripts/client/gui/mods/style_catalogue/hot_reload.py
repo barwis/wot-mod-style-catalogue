@@ -17,16 +17,16 @@ from __future__ import print_function
 import sys
 import BigWorld
 
-_PACKAGE = 'gui.mods.styles_browser'
+_PACKAGE = 'gui.mods.style_catalogue'
 # Dependencies first.
 _MODULES = ('store', 'shop', 'preview', 'heading', 'preview_screen',
-            'styles_data', 'ui_bridge', 'core')
+            'styles_data', 'menu_button', 'ui_bridge', 'core')
 # The garage needs a moment to build the panel before it can be shown.
 _RESTORE_DELAY = 3.0
 
 
 def _log(msg):
-    BigWorld.logInfo('StylesBrowser', 'Hot reload: %s' % msg, '')
+    BigWorld.logInfo('StyleCatalogue', 'Hot reload: %s' % msg, '')
 
 
 def reload_all():
@@ -36,7 +36,7 @@ def reload_all():
 
 
 def _reload_all():
-    from gui.mods.styles_browser import core, ui_bridge, preview_screen
+    from gui.mods.style_catalogue import core, ui_bridge, preview_screen
     shown = ui_bridge._is_panel_shown()
     style_id = preview_screen.last_style_id()
     in_lobby = core._is_in_lobby
@@ -51,8 +51,8 @@ def _reload_all():
         except Exception as e:
             _log('FAILED to reload %s: %s' % (full_name, e))
 
-    from gui.mods.styles_browser import core as new_core
-    from gui.mods.styles_browser import preview_screen as new_preview_screen
+    from gui.mods.style_catalogue import core as new_core
+    from gui.mods.style_catalogue import preview_screen as new_preview_screen
     new_preview_screen._last_style_id = style_id
     new_core.start()
     if in_lobby:
@@ -63,7 +63,7 @@ def _reload_all():
 
 
 def _restore(style_id):
-    from gui.mods.styles_browser import core, ui_bridge
+    from gui.mods.style_catalogue import core, ui_bridge
     ui_bridge.set_panel_shown(True)
     if style_id:
         core.preview_style(style_id)

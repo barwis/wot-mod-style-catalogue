@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Style Catalogue - hangar button</title>
+    <link rel="stylesheet" href="coui://gui/gameface/style_catalogue/button.css">
+</head>
+<body>
+    <!-- The window is the hexagon and nothing else: a Wulf window takes the
+         mouse over its whole rectangle, so any spare pixel here would be a
+         pixel of garage the player cannot click. The hover explanation is
+         the game's own tooltip window, opened from Python; see
+         menu_button.py. -->
+    <div id="catalogue-button">
+        <div id="hex">
+            <div class="hex-bg" id="bg-normal"></div>
+            <div class="hex-bg" id="bg-hover"></div>
+            <div class="hex-bg" id="bg-opened"></div>
+            <div class="hex-icon" id="hex-icon"></div>
+        </div>
+    </div>
+
+    <script src="coui://gui/gameface/style_catalogue/button.js"></script>
+</body>
+</html>

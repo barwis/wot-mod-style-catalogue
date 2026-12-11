@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Build or install the Styles Browser mod.
+Build or install the Style Catalogue mod.
 
     python tools/build_wotmod.py
-        Build build/com.github.styles_browser_<version>.wotmod, the package
+        Build build/com.github.style_catalogue_<version>.wotmod, the package
         players copy into <game>/mods/<client version>/.
 
     python tools/build_wotmod.py --dev --wot-path "D:\\Games\\World_of_Tanks_EU"
@@ -21,14 +21,19 @@ A .wotmod is a ZIP archive *without compression*:
 
     meta.xml
     res/
-      scripts/client/gui/mods/mod_styles_browser.pyc
-      scripts/client/gui/mods/styles_browser/*.pyc
-      gui/gameface/styles_browser/      the panel: HTML, CSS, JS
-      gui/gen_resources/styles_browser.json   registers the two layouts
+      scripts/client/gui/mods/mod_style_catalogue.pyc
+      scripts/client/gui/mods/style_catalogue/*.pyc
+      gui/gameface/style_catalogue/      the panel: HTML, CSS, JS
+      gui/gen_resources/style_catalogue.json   registers the three layouts
+
+Only the files listed in PYTHON_FILES and RESOURCE_FILES go into the package.
+Nothing from dev/, tools/ or docs/ does, and the build stops if the finished
+package holds anything else.
 """
 from __future__ import print_function
 
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -36,7 +41,7 @@ import subprocess
 import sys
 import zipfile
 
-MOD_ID = 'com.github.styles_browser'
+MOD_ID = 'com.github.style_catalogue'
 MOD_VERSION = '0.1.0'
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,40 +50,48 @@ DEV_DIR = os.path.join(PROJECT_ROOT, 'dev')
 BUILD_DIR = os.path.join(PROJECT_ROOT, 'build')
 
 PYTHON_FILES = [
-    'scripts/client/gui/mods/mod_styles_browser.py',
-    'scripts/client/gui/mods/styles_browser/__init__.py',
-    'scripts/client/gui/mods/styles_browser/core.py',
-    'scripts/client/gui/mods/styles_browser/styles_data.py',
-    'scripts/client/gui/mods/styles_browser/shop.py',
-    'scripts/client/gui/mods/styles_browser/store.py',
-    'scripts/client/gui/mods/styles_browser/ui_bridge.py',
-    'scripts/client/gui/mods/styles_browser/preview.py',
-    'scripts/client/gui/mods/styles_browser/preview_screen.py',
-    'scripts/client/gui/mods/styles_browser/heading.py',
-    'scripts/client/gui/mods/styles_browser/hot_reload.py',
+    'scripts/client/gui/mods/mod_style_catalogue.py',
+    'scripts/client/gui/mods/style_catalogue/__init__.py',
+    'scripts/client/gui/mods/style_catalogue/core.py',
+    'scripts/client/gui/mods/style_catalogue/styles_data.py',
+    'scripts/client/gui/mods/style_catalogue/shop.py',
+    'scripts/client/gui/mods/style_catalogue/store.py',
+    'scripts/client/gui/mods/style_catalogue/ui_bridge.py',
+    'scripts/client/gui/mods/style_catalogue/preview.py',
+    'scripts/client/gui/mods/style_catalogue/preview_screen.py',
+    'scripts/client/gui/mods/style_catalogue/heading.py',
+    'scripts/client/gui/mods/style_catalogue/menu_button.py',
 ]
 
-# Development only: a REPL that runs code sent to 127.0.0.1:2222.
+# Development only, from dev/: never packaged.
+# Installed by every --dev: reloads the mod in a running client.
 DEV_PYTHON_FILES = [
+    'scripts/client/gui/mods/style_catalogue/hot_reload.py',
+]
+# Installed by --dev --repl only: runs code sent to 127.0.0.1:2222.
+REPL_PYTHON_FILES = [
     'scripts/client/gui/mods/mod_debug_repl.py',
 ]
 
 RESOURCE_FILES = [
-    'gui/gameface/styles_browser/index.html',
-    'gui/gameface/styles_browser/styles.css',
-    'gui/gameface/styles_browser/app.js',
-    'gui/gameface/styles_browser/heading.html',
-    'gui/gameface/styles_browser/heading.css',
-    'gui/gameface/styles_browser/heading.js',
-    'gui/gameface/styles_browser/_data.js',
-    'gui/gen_resources/styles_browser.json',
+    'gui/gameface/style_catalogue/index.html',
+    'gui/gameface/style_catalogue/styles.css',
+    'gui/gameface/style_catalogue/app.js',
+    'gui/gameface/style_catalogue/heading.html',
+    'gui/gameface/style_catalogue/heading.css',
+    'gui/gameface/style_catalogue/heading.js',
+    'gui/gameface/style_catalogue/button.html',
+    'gui/gameface/style_catalogue/button.css',
+    'gui/gameface/style_catalogue/button.js',
+    'gui/gameface/style_catalogue/_data.js',
+    'gui/gen_resources/style_catalogue.json',
 ]
 
 META_XML = '''<?xml version="1.0" encoding="utf-8"?>
 <root>
     <id>{id}</id>
     <version>{version}</version>
-    <name>Styles Browser</name>
+    <name>Style Catalogue</name>
     <description>Browse and preview tank styles in the garage.</description>
 </root>
 '''
@@ -161,8 +174,38 @@ def build_wotmod(python27):
             print('  Added: %s' % name)
 
     shutil.rmtree(tmp_dir, ignore_errors=True)
+    check_package(wotmod_path)
+    with open(wotmod_path, 'rb') as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
     print('Built: %s' % wotmod_path)
+    print('SHA-256: %s' % digest)
     return wotmod_path
+
+
+def check_package(wotmod_path):
+    """Stop if the package is not exactly what a release should hold: the
+    listed files, stored without compression, and nothing for development."""
+    expected = set(['meta.xml'])
+    expected.update('res/' + rel + 'c' for rel in PYTHON_FILES)
+    expected.update('res/' + rel for rel in RESOURCE_FILES)
+    with zipfile.ZipFile(wotmod_path) as zf:
+        infos = zf.infolist()
+    files = set(i.filename for i in infos if not i.filename.endswith('/'))
+    problems = []
+    for name in sorted(files - expected):
+        problems.append('unexpected file: %s' % name)
+    for name in sorted(expected - files):
+        problems.append('missing file: %s' % name)
+    for info in infos:
+        if info.compress_type != zipfile.ZIP_STORED:
+            problems.append('compressed entry: %s' % info.filename)
+        if 'debug_repl' in info.filename or 'hot_reload' in info.filename:
+            problems.append('development file: %s' % info.filename)
+    if problems:
+        os.remove(wotmod_path)
+        raise SystemExit(os.linesep.join(
+            ['ERROR: the package is not fit for release:'] + ['  ' + p for p in problems]))
+    print('Checked: %d files, stored, no development files.' % len(files))
 
 
 def client_version(wot_path):
@@ -183,8 +226,9 @@ def dev_install(python27, wot_path, wot_version, with_repl):
     print('Development install to: %s' % target)
 
     sources = [(MOD_DIR, rel) for rel in PYTHON_FILES]
+    sources += [(DEV_DIR, rel) for rel in DEV_PYTHON_FILES]
     if with_repl:
-        sources += [(DEV_DIR, rel) for rel in DEV_PYTHON_FILES]
+        sources += [(DEV_DIR, rel) for rel in REPL_PYTHON_FILES]
     for base, rel in sources:
         dst = os.path.join(target, rel)
         _makedirs(os.path.dirname(dst))
@@ -209,7 +253,7 @@ def dev_install(python27, wot_path, wot_version, with_repl):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Build or install the Styles Browser mod')
+    parser = argparse.ArgumentParser(description='Build or install the Style Catalogue mod')
     parser.add_argument('--dev', action='store_true',
                         help='install into <game>/res_mods/<version> instead of building a package')
     parser.add_argument('--repl', action='store_true',

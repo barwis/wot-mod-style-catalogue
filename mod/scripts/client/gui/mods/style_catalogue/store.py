@@ -42,7 +42,7 @@ _state = {
 
 
 def _log(msg):
-    BigWorld.logInfo('StylesBrowser', 'Store: %s' % msg, '')
+    BigWorld.logInfo('StyleCatalogue', 'Store: %s' % msg, '')
 
 
 def set_listener(callback):

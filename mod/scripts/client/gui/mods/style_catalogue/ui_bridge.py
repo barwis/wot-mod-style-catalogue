@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-UI Bridge - Wulf Window overlay for the Styles Browser panel.
-Toggle with F9 key. The style catalogue is loaded once from _data.js;
-per-vehicle state and UI commands go through the Wulf view model.
+UI Bridge - Wulf Window overlay for the Style Catalogue panel.
+The hexagon in the garage opens and closes it; see menu_button. The style
+catalogue is loaded once from _data.js; per-vehicle state and UI commands
+go through the Wulf view model.
 """
 from __future__ import print_function
 
@@ -20,7 +21,7 @@ _current_styles = []
 # Owned tab.
 _open_count = 0
 _data_dir = None
-# The F9 and Esc keys: our handler and the one it stands in front of. It is
+# The Esc key: our handler and the one it stands in front of. It is
 # installed while the garage is up and taken out again for battle.
 _key_hook = None
 _key_hook_next = None
@@ -61,15 +62,20 @@ def destroy():
     _panel_wanted = False
     _model = None
     _heading('destroy')
+    try:
+        from gui.mods.style_catalogue import menu_button
+        menu_button.destroy()
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Button destroy failed: %s' % str(e), '')
     if _window is not None:
         try:
             _window.destroy()
         except Exception as e:
-            BigWorld.logInfo('StylesBrowser', 'Window destroy error: %s' % str(e), '')
+            BigWorld.logInfo('StyleCatalogue', 'Window destroy error: %s' % str(e), '')
         _window = None
         _view = None
     _remove_key_handler()
-    BigWorld.logInfo('StylesBrowser', 'UI bridge destroyed.', '')
+    BigWorld.logInfo('StyleCatalogue', 'UI bridge destroyed.', '')
 
 
 def update(styles):
@@ -78,7 +84,7 @@ def update(styles):
 
 
 def _build_state(styles):
-    from gui.mods.styles_browser import styles_data
+    from gui.mods.style_catalogue import styles_data
     applied = None
     incompatible = []
     specific = []
@@ -121,7 +127,7 @@ def _build_state(styles):
 def _store_status():
     """Whether the Store's offers are in: [status, why not]."""
     try:
-        from gui.mods.styles_browser import store
+        from gui.mods.style_catalogue import store
         status, error = store.status()
         return [status, error]
     except Exception as e:
@@ -135,10 +141,10 @@ def _publish_state(styles):
         if _model is not None:
             with _model.transaction() as model:
                 model.setPayload(_state_json)
-        BigWorld.logInfo('StylesBrowser', 'Published state (%d bytes, model=%s)' % (
+        BigWorld.logInfo('StyleCatalogue', 'Published state (%d bytes, model=%s)' % (
             len(_state_json), _model is not None), '')
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Publish state failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Publish state failed: %s' % str(e), '')
 
 
 def publish_detail(detail):
@@ -150,7 +156,7 @@ def publish_detail(detail):
             with _model.transaction() as model:
                 model.setDetail(_detail_json)
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Publish detail failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Publish detail failed: %s' % str(e), '')
     # The tank's heading goes with the preview screen the panel belongs to.
     if detail and detail.get('heading') and _panel_wanted:
         _heading('show', detail['heading'])
@@ -160,10 +166,10 @@ def publish_detail(detail):
 
 def _heading(action, *args):
     try:
-        from gui.mods.styles_browser import heading
+        from gui.mods.style_catalogue import heading
         getattr(heading, action)(*args)
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Heading %s failed: %s' % (action, str(e)), '')
+        BigWorld.logInfo('StyleCatalogue', 'Heading %s failed: %s' % (action, str(e)), '')
 
 
 def _build_view(layout_id):
@@ -208,9 +214,9 @@ def _on_preview_command(*args):
         if arg:
             style_id = int(arg)
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Preview command parse error: %s' % str(e), '')
-    BigWorld.logInfo('StylesBrowser', 'Preview command: args=%r -> %r' % (args, style_id), '')
-    from gui.mods.styles_browser import core
+        BigWorld.logInfo('StyleCatalogue', 'Preview command parse error: %s' % str(e), '')
+    BigWorld.logInfo('StyleCatalogue', 'Preview command: args=%r -> %r' % (args, style_id), '')
+    from gui.mods.style_catalogue import core
     core.preview_style(style_id)
 
 
@@ -225,9 +231,9 @@ def _on_apply_command(*args):
         if arg:
             style_id = int(arg)
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Apply command parse error: %s' % str(e), '')
-    BigWorld.logInfo('StylesBrowser', 'Apply command: args=%r -> %r, button %r' % (args, style_id, which), '')
-    from gui.mods.styles_browser import core
+        BigWorld.logInfo('StyleCatalogue', 'Apply command parse error: %s' % str(e), '')
+    BigWorld.logInfo('StyleCatalogue', 'Apply command: args=%r -> %r, button %r' % (args, style_id, which), '')
+    from gui.mods.style_catalogue import core
     core.apply_style(style_id, which)
 
 
@@ -245,7 +251,7 @@ def _get_parent_window():
             if parent is not None:
                 return parent
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'getMainWindow failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'getMainWindow failed: %s' % str(e), '')
     return None
 
 
@@ -257,9 +263,9 @@ def _create_window():
         from gui.impl.gen import R
         from frameworks.wulf import WindowFlags, WindowLayer
 
-        layout_id = R.mods.styles_browser.views.main()
+        layout_id = R.mods.style_catalogue.views.main()
         if not layout_id:
-            BigWorld.logInfo('StylesBrowser', 'Layout resource ID not found.', '')
+            BigWorld.logInfo('StyleCatalogue', 'Layout resource ID not found.', '')
             return
 
         _view, _model = _build_view(layout_id)
@@ -267,42 +273,42 @@ def _create_window():
         parent = _get_parent_window()
         if parent is not None:
             _parent_size = tuple(parent.size)
-            BigWorld.logInfo('StylesBrowser', 'Parent window found, size=%s' % repr(_parent_size), '')
+            BigWorld.logInfo('StyleCatalogue', 'Parent window found, size=%s' % repr(_parent_size), '')
         else:
-            BigWorld.logInfo('StylesBrowser', 'No parent window, using defaults.', '')
+            BigWorld.logInfo('StyleCatalogue', 'No parent window, using defaults.', '')
 
         try:
             from gui.impl.pub.window_impl import WindowImpl
             kwargs = dict(
                 content=_view,
                 layer=WindowLayer.WINDOW,
-                name='StylesBrowser',
+                name='StyleCatalogue',
             )
             if parent is not None:
                 kwargs['parent'] = parent
             _window = WindowImpl(WindowFlags.WINDOW, **kwargs)
-            BigWorld.logInfo('StylesBrowser', 'Using WindowImpl (WINDOW flag, layer WINDOW).', '')
+            BigWorld.logInfo('StyleCatalogue', 'Using WindowImpl (WINDOW flag, layer WINDOW).', '')
         except Exception as e:
-            BigWorld.logInfo('StylesBrowser', 'WindowImpl failed: %s, using Window.' % str(e), '')
+            BigWorld.logInfo('StyleCatalogue', 'WindowImpl failed: %s, using Window.' % str(e), '')
             from frameworks.wulf.windows_system.window import WindowSettings
             from frameworks.wulf import Window
             ws = WindowSettings()
             ws.flags = WindowFlags.WINDOW
             ws.layer = WindowLayer.WINDOW
             ws.content = _view
-            ws.name = 'StylesBrowser'
+            ws.name = 'StyleCatalogue'
             if parent is not None:
                 ws.parent = parent
             _window = Window(ws)
 
         _window.onReady += _on_window_ready
         _window.load()
-        BigWorld.logInfo('StylesBrowser', 'Window created. Press F9 to open.', '')
+        BigWorld.logInfo('StyleCatalogue', 'Window created.', '')
 
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Window creation failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Window creation failed: %s' % str(e), '')
         import traceback
-        BigWorld.logInfo('StylesBrowser', traceback.format_exc(), '')
+        BigWorld.logInfo('StyleCatalogue', traceback.format_exc(), '')
 
 
 def _settle_hidden():
@@ -317,10 +323,10 @@ def _hide_unwanted():
     try:
         if _window is not None and not _panel_wanted and not _window.isHidden():
             _window.hide(False)
-            BigWorld.logInfo('StylesBrowser', 'Window hidden after load.', '')
+            BigWorld.logInfo('StyleCatalogue', 'Window hidden after load.', '')
         _panel_visible = _is_panel_shown()
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Hide after load failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Hide after load failed: %s' % str(e), '')
 
 
 def _is_panel_shown():
@@ -342,44 +348,51 @@ def set_panel_shown(shown):
         if _window is None:
             if not shown:
                 return
-            BigWorld.logInfo('StylesBrowser', 'Window is missing, recreating.', '')
+            BigWorld.logInfo('StyleCatalogue', 'Window is missing, recreating.', '')
             _create_window()
             if _window is None:
                 return
         if shown and _window.isHidden():
             _window.show(False)
             _open_count += 1
-            BigWorld.logInfo('StylesBrowser', 'Window SHOWN (no focus).', '')
+            BigWorld.logInfo('StyleCatalogue', 'Window SHOWN (no focus).', '')
             BigWorld.callback(0.0, _refresh_on_show)
         elif not shown and not _window.isHidden():
             _window.hide(False)
-            BigWorld.logInfo('StylesBrowser', 'Window HIDDEN.', '')
+            BigWorld.logInfo('StyleCatalogue', 'Window HIDDEN.', '')
     except Exception as e:
         # The window can be gone after the lobby changes screens: build it again.
-        BigWorld.logInfo('StylesBrowser', 'Toggle error: %s, recreating window.' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Toggle error: %s, recreating window.' % str(e), '')
         _window = None
         if shown:
             _create_window()
     _panel_visible = _is_panel_shown()
+    # The garage hexagon follows the panel: open plate while it is up, and
+    # gone altogether once the preview screen takes the garage's place.
+    try:
+        from gui.mods.style_catalogue import menu_button
+        menu_button.sync()
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Button sync failed: %s' % str(e), '')
     if not shown:
         _heading('hide')
         # Closing the panel leaves the preview screen: back to the garage.
         try:
-            from gui.mods.styles_browser import core
+            from gui.mods.style_catalogue import core
             core.preview_style(None)
         except Exception as e:
-            BigWorld.logInfo('StylesBrowser', 'Return to garage failed: %s' % str(e), '')
+            BigWorld.logInfo('StyleCatalogue', 'Return to garage failed: %s' % str(e), '')
 
 
 def _refresh_on_show():
     try:
-        from gui.mods.styles_browser import core
+        from gui.mods.style_catalogue import core
         core.refresh_store(False)
         core.refresh()
         if _is_panel_shown():
             core.open_default_preview(_current_styles)
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Refresh on show failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Refresh on show failed: %s' % str(e), '')
 
 
 def _install_key_handler():
@@ -395,9 +408,6 @@ def _install_key_handler():
         def _hooked(event):
             try:
                 if _keys_active and event.isKeyDown() and not event.isRepeatedEvent():
-                    if event.key == Keys.KEY_F9:
-                        toggle()
-                        return True
                     if event.key == Keys.KEY_ESCAPE and _is_panel_shown():
                         # Esc leaves the mod as its close button does: the
                         # panel and the preview screen go together.
@@ -410,9 +420,9 @@ def _install_key_handler():
         game.handleKeyEvent = _hooked
         _key_hook = _hooked
         _key_hook_next = _orig
-        BigWorld.logInfo('StylesBrowser', 'F9/ESC key handler registered.', '')
+        BigWorld.logInfo('StyleCatalogue', 'ESC key handler registered.', '')
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Key handler failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Key handler failed: %s' % str(e), '')
 
 
 def _remove_key_handler():
@@ -428,9 +438,9 @@ def _remove_key_handler():
             game.handleKeyEvent = _key_hook_next
             _key_hook = None
             _key_hook_next = None
-            BigWorld.logInfo('StylesBrowser', 'F9/ESC key handler removed.', '')
+            BigWorld.logInfo('StyleCatalogue', 'ESC key handler removed.', '')
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Key handler removal failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Key handler removal failed: %s' % str(e), '')
 
 
 def _on_window_ready(*args, **kwargs):
@@ -438,16 +448,16 @@ def _on_window_ready(*args, **kwargs):
     if _window is None:
         return
     try:
-        BigWorld.logInfo('StylesBrowser', 'Window ready. flags=%s layer=%s size=%s' % (
+        BigWorld.logInfo('StyleCatalogue', 'Window ready. flags=%s layer=%s size=%s' % (
             repr(_window.windowFlags), repr(_window.layer), repr(_window.size)), '')
         _position_window()
         _panel_visible = _is_panel_shown()
         _settle_hidden()
-        BigWorld.logInfo('StylesBrowser', 'Window positioned and ready. F9 toggles it.', '')
+        BigWorld.logInfo('StyleCatalogue', 'Window positioned and ready.', '')
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Window ready error: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Window ready error: %s' % str(e), '')
         import traceback
-        BigWorld.logInfo('StylesBrowser', traceback.format_exc(), '')
+        BigWorld.logInfo('StyleCatalogue', traceback.format_exc(), '')
 
 
 def _position_window():
@@ -459,10 +469,10 @@ def _position_window():
         x = max(0, parent_w - win_w)
         y = _panel_layout()[0]
         _window.move(x, y)
-        BigWorld.logInfo('StylesBrowser', 'Positioned at (%d, %d), win size=(%d, %d), parent=(%d, %d)' % (
+        BigWorld.logInfo('StyleCatalogue', 'Positioned at (%d, %d), win size=(%d, %d), parent=(%d, %d)' % (
             x, y, win_w, win_h, parent_w, parent_h), '')
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Position error: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Position error: %s' % str(e), '')
 
 
 def _ui_scale():
@@ -518,10 +528,10 @@ def _write_data(styles):
         js_content = 'window.__STYLES_DATA__ = %s;\n' % payload
         with open(js_path, 'wb') as f:
             f.write(js_content.encode('utf-8'))
-        BigWorld.logInfo('StylesBrowser',
+        BigWorld.logInfo('StyleCatalogue',
                          'Wrote _data.js (%d styles)' % len(styles), '')
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Failed to write _data.js: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Failed to write _data.js: %s' % str(e), '')
 
 
 def _get_data_dir():
@@ -532,7 +542,7 @@ def _get_data_dir():
         return _data_dir
     version_dir = _find_res_mods_version_dir()
     if version_dir:
-        _data_dir = os.path.join(version_dir, 'gui', 'gameface', 'styles_browser')
+        _data_dir = os.path.join(version_dir, 'gui', 'gameface', 'style_catalogue')
     return _data_dir
 
 
@@ -544,7 +554,7 @@ def _find_res_mods_version_dir():
         if os.path.isdir(path) and os.path.basename(os.path.dirname(path)) == 'res_mods':
             return path
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Resource path lookup failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Resource path lookup failed: %s' % str(e), '')
     # Otherwise the newest version folder under res_mods of the game folder
     # (the game runs with its own folder as the working directory).
     res_mods = os.path.join(os.getcwd(), 'res_mods')

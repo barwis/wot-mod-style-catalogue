@@ -25,7 +25,7 @@ try:
     from gui import g_tankActiveCamouflage
     _HAS_WOT_API = True
 except ImportError as e:
-    BigWorld.logInfo('StylesBrowser', 'WoT API import failed (dev mode?): %s' % str(e), '')
+    BigWorld.logInfo('StyleCatalogue', 'WoT API import failed (dev mode?): %s' % str(e), '')
 
 
 def get_all_styles():
@@ -35,7 +35,7 @@ def get_all_styles():
     try:
         return _fetch_styles_from_cache()
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Failed to fetch styles: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Failed to fetch styles: %s' % str(e), '')
         return _get_placeholder_styles()
 
 
@@ -69,8 +69,8 @@ def get_owned_counts():
             if count > 0:
                 counts[int(style.id)] = int(count)
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Ownership lookup failed: %s' % str(e), '')
-    BigWorld.logInfo('StylesBrowser', 'Owned styles: %d' % len(counts), '')
+        BigWorld.logInfo('StyleCatalogue', 'Ownership lookup failed: %s' % str(e), '')
+    BigWorld.logInfo('StyleCatalogue', 'Owned styles: %d' % len(counts), '')
     return counts
 
 
@@ -95,12 +95,12 @@ def _fetch_styles_from_cache():
         c20 = g_cache.customization20()
         if c20 and hasattr(c20, 'styles'):
             raw = c20.styles
-            BigWorld.logInfo('StylesBrowser', 'Using g_cache: %d raw descriptors.' % len(raw), '')
+            BigWorld.logInfo('StyleCatalogue', 'Using g_cache: %d raw descriptors.' % len(raw), '')
             return _build_from_descriptors(raw, itemsCache)
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'g_cache approach failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'g_cache approach failed: %s' % str(e), '')
 
-    BigWorld.logInfo('StylesBrowser', 'Style descriptors unavailable, using placeholders.', '')
+    BigWorld.logInfo('StyleCatalogue', 'Style descriptors unavailable, using placeholders.', '')
     return _get_placeholder_styles()
 
 
@@ -169,7 +169,7 @@ def _build_from_descriptors(raw_styles, itemsCache=None):
     except Exception:
         pass
 
-    from gui.mods.styles_browser import shop
+    from gui.mods.style_catalogue import shop
     owned_counts = get_owned_counts()
     gui_styles = _gui_styles()
 
@@ -283,7 +283,7 @@ def _gui_styles():
         return dict((int(style.id), style)
                     for style in itemsCache.items.getStyles(REQ_CRITERIA.EMPTY).itervalues())
     except Exception as e:
-        BigWorld.logInfo('StylesBrowser', 'Style items lookup failed: %s' % str(e), '')
+        BigWorld.logInfo('StyleCatalogue', 'Style items lookup failed: %s' % str(e), '')
         return {}
 
 
