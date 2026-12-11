@@ -261,10 +261,13 @@ The mod is free and stays free. The package on the
 the whole of it, with nothing held back and nothing behind a payment, and that
 is not going to change.
 
-If it has saved you some time and you feel like buying a coffee, the **Sponsor**
-button at the top of this page is there for it. It is a tip and nothing more:
-no feature, no support and no place in a queue comes with it, and not using it
-costs you nothing.
+If it has saved you some time and you feel like buying a coffee, the button
+below is there for it, and so is the **Sponsor** button at the top of this
+page. It is a tip and nothing more: no feature, no support and no place in a
+queue comes with it, and not using it costs you nothing.
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/barwis)
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/barwis)
 
 ## Disclaimer
 
