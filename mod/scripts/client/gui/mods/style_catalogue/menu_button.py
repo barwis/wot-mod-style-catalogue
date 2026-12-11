@@ -95,12 +95,6 @@ _TIP_BODY = (u'Browse every style in the game, preview it on this tank, '
 # of useTooltip in the client's own mono/hangar/chunks/lib.js.
 _TIP_DELAY = 0.4
 
-# The garage's own state in the lobby's state machine, as the client
-# reports it: `subScope/subLayer/hangar/{root}`. Every other screen is a
-# state of its own, so matching on this prefix is what keeps the hexagon
-# in the garage and out of the rest of the lobby.
-_HANGAR_STATE = 'subScope/subLayer/hangar'
-
 _subscribed = False
 _tip_window = None
 _tip_timer = None
@@ -288,10 +282,15 @@ def _in_hangar():
 
     The hangar view stays loaded under everything, so asking whether it
     exists always says yes; what distinguishes the screens is the lobby's
-    visible state. In the garage that is `subScope/subLayer/hangar/{root}`,
-    while the awards screen, the Christmas tree glade, the tech tree and
-    the rest each have their own. Our hexagon belongs to the garage, so it
-    follows that state and nothing else.
+    visible state. The client flags the garage's own state, and asking for
+    that flag is the whole test.
+
+    This used to match the state id against the prefix
+    `subScope/subLayer/hangar`, which looked right and was not: the loadout
+    screens are under the same branch, so the hexagon stayed on screen over
+    the equipment screen and sat on top of it. The two states are
+    `subScope/subLayer/hangar/{root}`, flagged, and
+    `subScope/subLayer/hangar/loadout/equipment`, not.
     """
     machine = _machine()
     if machine is None:
@@ -299,11 +298,10 @@ def _in_hangar():
         # the wrong place is a smaller fault than no hexagon at all.
         return True
     try:
-        state = machine.visibleState
+        from gui.lobby_state_machine.states import isHangarState
+        return bool(isHangarState(machine.visibleState))
     except Exception:
         return True
-    state_id = getattr(state, 'STATE_ID', None) or ''
-    return state_id.startswith(_HANGAR_STATE)
 
 
 def subscribe():
