@@ -31,6 +31,10 @@ screen shows it on your tank, with what the game knows about it beside.
   vehicles wear it.
 - **Search** by name or description. It forgives a typo or two in longer
   words.
+- **One message, once per version.** The first time a new version runs, the
+  garage's message list gets two lines: the mod's name and version, and a link
+  to this page. It asks you for nothing, and it does not come back until the
+  version changes.
 - **Apply** opens the customization screen with the style already fitted.
   You confirm it there, as usual.
 - **Buy** opens the place that sells the style: the customization screen or
@@ -161,10 +165,12 @@ submit it for review first. Without the Store's answer the mod still works:
 the Shop tab then lists only the styles sold on the customization screen, and
 says so.
 
-**On disk**, the mod writes one file, in the game folder:
-`res_mods/<client version>/gui/gameface/style_catalogue/_data.js`. It holds the
-style list the panel shows, including which styles you own. It never leaves
-your computer.
+**On disk**, the mod writes two files, both in the game folder under
+`res_mods/<client version>/gui/gameface/style_catalogue/`. `_data.js` holds the
+style list the panel shows, including which styles you own. `_seen.json` holds
+one thing, the version that last introduced itself in the garage's message
+list, so that it does so once per version and not once per login. Neither file
+leaves your computer.
 
 The mod sends nothing to anyone other than Wargaming's own Store hosts, as
 listed above.

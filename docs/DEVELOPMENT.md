@@ -235,6 +235,48 @@ Gameface is not a browser. What this mod ran into:
 - Game images are addressed as `img://gui/maps/icons/...`, the mod's own
   files as `coui://gui/gameface/style_catalogue/...`.
 
+## The greeting, and what it may not say
+
+`greeting.py` puts one message into the garage's service channel
+(`gui.SystemMessages.pushMessage`) the first time a version runs, and records
+that version in `_seen.json` beside `_data.js`.
+
+It names the project's page and asks for nothing, and that line is drawn
+deliberately.
+Wargaming's mod rules, <https://wgmods.net/pages/terms_of_use_en>, say that a
+mod which "contains advertising or enables advertising in the game client" is
+to be stopped and reported, with the consequence falling on the players rather
+than the author, and separately that "Mods shall be distributed for free" and
+not "against other material and (or) non-material remuneration". Those terms
+bind anyone developing a mod for the game, not only those publishing on the
+Hub.
+
+So no donation link and no appeal for money goes in the client, ever. The
+repository URL does go in, because where a mod came from and where to report a
+problem with it is information about the mod rather than a promotion of
+anything, and a player who cannot tell where their mod came from is worse off.
+It is plain text: nothing in the mod opens a browser. The support links live
+on that page, outside the client. Keep that line where it is.
+
+The version comes from `VERSION` in the package's `__init__.py`, which is the
+one place it is written down: `tools/build_wotmod.py` reads it from there to
+name the package and fill in `meta.xml`.
+
+Two things about that message were settled by pushing candidates into a
+running client and looking at them, not by reading the client's source:
+
+- **A link only works written `<a href="event:https://...">`.** A plain
+  `<a href="https://...">` is drawn underlined, exactly like a link, and then
+  does nothing at all when it is clicked; `target="_blank"` behaves the same
+  way. All three were pushed side by side and clicked. Rendering is not
+  working, and the underline will lie to you.
+- **The text styles come from `gui.shared.formatters.text_styles`**, so the
+  message is dressed like the game's own: `middleTitle` for the name,
+  `neutral` for the version, `standard` for the lead-in. The next size up,
+  `highTitle`, starts to dominate the panel, and `promoTitle` looks like a mod
+  shouting. If those helpers ever move, `_styles()` falls back to plain text
+  rather than raising.
+
 ## Conventions
 
 - **Icons come from the game.** Every icon in the panel is a file from the

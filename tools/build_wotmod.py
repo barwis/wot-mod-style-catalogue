@@ -43,7 +43,6 @@ import sys
 import zipfile
 
 MOD_ID = 'com.github.style_catalogue'
-MOD_VERSION = '0.1.0'
 
 # The client this build is made and tested against. It goes in the package's
 # name and description, because a .wotmod is installed under
@@ -58,6 +57,20 @@ MOD_DIR = os.path.join(PROJECT_ROOT, 'mod')
 DEV_DIR = os.path.join(PROJECT_ROOT, 'dev')
 BUILD_DIR = os.path.join(PROJECT_ROOT, 'build')
 
+def _mod_version():
+    """The version, read from the mod's own package. One place for it: the
+    client code needs it too, to greet the player once per version."""
+    init_py = os.path.join(MOD_DIR, 'scripts', 'client', 'gui', 'mods',
+                           'style_catalogue', '__init__.py')
+    with open(init_py, 'r') as f:
+        found = re.search(r"^VERSION = '([^']+)'", f.read(), re.M)
+    if not found:
+        raise SystemExit('ERROR: no VERSION in %s' % init_py)
+    return found.group(1)
+
+
+MOD_VERSION = _mod_version()
+
 PYTHON_FILES = [
     'scripts/client/gui/mods/mod_style_catalogue.py',
     'scripts/client/gui/mods/style_catalogue/__init__.py',
@@ -70,6 +83,7 @@ PYTHON_FILES = [
     'scripts/client/gui/mods/style_catalogue/preview_screen.py',
     'scripts/client/gui/mods/style_catalogue/heading.py',
     'scripts/client/gui/mods/style_catalogue/menu_button.py',
+    'scripts/client/gui/mods/style_catalogue/greeting.py',
 ]
 
 # Development only, from dev/: never packaged.

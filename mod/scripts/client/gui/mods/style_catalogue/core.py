@@ -14,6 +14,7 @@ from gui.mods.style_catalogue import preview_screen
 from gui.mods.style_catalogue import store
 from gui.mods.style_catalogue import menu_button
 from gui.mods.style_catalogue import heading
+from gui.mods.style_catalogue import greeting
 
 _is_in_lobby = False
 _vehicle_changed_sub = None
@@ -164,6 +165,9 @@ def _deferred_init():
     ui_bridge.create(styles)
     menu_button.sync()
     refresh_store(False)
+    # A moment later than the rest: the message list is not up at once, and a
+    # message pushed into it too early is lost.
+    BigWorld.callback(3.0, greeting.show_once)
 
 
 def refresh_store(force):

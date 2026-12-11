@@ -20,7 +20,7 @@ import BigWorld
 _PACKAGE = 'gui.mods.style_catalogue'
 # Dependencies first.
 _MODULES = ('store', 'shop', 'preview', 'heading', 'preview_screen',
-            'styles_data', 'menu_button', 'ui_bridge', 'core')
+            'styles_data', 'menu_button', 'ui_bridge', 'greeting', 'core')
 # The garage needs a moment to build the panel before it can be shown.
 _RESTORE_DELAY = 3.0
 
@@ -41,6 +41,14 @@ def _reload_all():
     style_id = preview_screen.last_style_id()
     in_lobby = core._is_in_lobby
     core.stop()
+
+    # The package itself first: it holds VERSION, and a module that imports
+    # that name from it would otherwise go on seeing the old package object.
+    if _PACKAGE in sys.modules:
+        try:
+            reload(sys.modules[_PACKAGE])
+        except Exception as e:
+            _log('FAILED to reload %s: %s' % (_PACKAGE, e))
 
     for name in _MODULES:
         full_name = '%s.%s' % (_PACKAGE, name)
