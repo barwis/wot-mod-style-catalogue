@@ -171,12 +171,14 @@ listed above.
 Version 0.1.0. What has and has not been checked:
 
 - Run and tested on the EU client 2.4.2.1 as a development install (files in
-  `res_mods`), at 3440x1440 and interface scale 1.
+  `res_mods`), at interface scale 1 and at 1280x768, 1920x1080 and 3440x1440,
+  which between them cover three of the garage's five layout breakpoints.
 - The packaged `.wotmod` is built in the format the client expects, but **has
   not been tested in the game yet**.
 - Not yet tested: a client with no other mods installed, the NA and ASIA
   clients (the Store's address is taken from the client, so they are expected
-  to work), other resolutions and interface scales.
+  to work), the 1366x768 and 1600x900 breakpoints, and any interface scale
+  other than 1.
 - The panel's own text is English only. Style, vehicle and nation names come
   from the client, in its language.
 - The mod relies on the client's internal Python code and on the Store's
@@ -199,6 +201,58 @@ the script. If the script cannot find Python 2.7, pass
 
 To work on the mod, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): how the
 mod is put together, the development install and hot reload.
+
+## Contributing
+
+Issues and pull requests are welcome. There is one maintainer, who reviews and
+merges, so a reply can take a while.
+
+### Reporting a problem
+
+Open an issue and say:
+
+- which client and version, and the region (EU, NA, ASIA);
+- the resolution and the interface scale. The garage changes its own layout at
+  five breakpoints and most placement problems belong to one of them, so this
+  is the single most useful thing in the report;
+- what you did, and what happened instead;
+- the last lines of `<game folder>/game.log`. The mod's own lines there are
+  tagged `[StyleCatalogue]`.
+
+For anything about placement or appearance, a screenshot settles in one look
+what a paragraph cannot.
+
+### Sending a change
+
+1. Read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) first: the layout of the
+   repository, how the mod works, the development install, hot reload, and
+   every place the mod reaches into the client's own code.
+2. Fork, branch, and open a pull request against `main`.
+3. Run it in a real client before sending it. There are no automated tests,
+   because nothing the mod does means anything outside the game. Say in the
+   pull request which client version, resolution and interface scale you
+   tried.
+4. Build the package once with `python tools/build_wotmod.py`. The script
+   refuses a package that has gained a stray file, lost an expected one, or
+   picked up anything from `dev/`.
+
+What a change should keep to:
+
+- **Client code is Python 2.7**, because the game is. No f-strings, no type
+  hints, and `str` and `unicode` are different things.
+- **The mod does not act for the player.** Nothing is bought and nothing is
+  put on a tank except on one of the game's own screens, with the player
+  confirming it there. No new Store call may spend anything.
+- **Icons come from the game.** Every icon is a client file, addressed at run
+  time. The repository holds no game assets and should not gain any.
+- **Every icon explains itself** on hover.
+- **Calls into the client are wrapped**, so that a change in the game costs
+  one feature and a line in the log rather than the whole garage.
+- **Only characters a UK or US keyboard can type**, in code and in prose
+  alike. No typographic dashes or curly quotes anywhere in the repository.
+
+By opening a pull request you agree that your change is published under the
+[MIT licence](LICENSE), like the rest of the repository.
 
 ## Disclaimer
 
