@@ -3,6 +3,9 @@
 A garage mod for World of Tanks that lists the styles for the tank you have
 selected in one side panel, and shows any of them on the tank with one click.
 
+[![Download](https://img.shields.io/badge/Download-0.1.0%20for%20WoT%202.4.2.1-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.0/com.github.style_catalogue_0.1.0_wot_2.4.2.1.wotmod)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/barwis)
+
 In the garage, click the open-book hexagon beside the crew, vehicle and
 customization buttons.
 
