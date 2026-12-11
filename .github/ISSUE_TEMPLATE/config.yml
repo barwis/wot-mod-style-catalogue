@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How the mod works, and how to build it
+    url: https://github.com/barwis/wot-mod-style-catalogue/blob/main/docs/DEVELOPMENT.md
+    about: "The developer guide: the repository's layout, the development install and hot reload."
+  - name: Install, use and what has been tested
+    url: https://github.com/barwis/wot-mod-style-catalogue#readme
+    about: "The README, including Status: what is known to work and what has never been tried."

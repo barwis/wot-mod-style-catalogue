@@ -1,0 +1,86 @@
+name: Problem report
+description: Something does not work, sits in the wrong place, or looks wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time. The fields about your client and your
+        screen answer most of what a fix needs to know, so please fill them in
+        even when the problem looks unrelated to them.
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version
+      description: From the package's file name, or from the game's mod list.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: client-version
+    attributes:
+      label: Client version
+      description: The version the game shows on its login screen.
+      placeholder: "2.4.2.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: region
+    attributes:
+      label: Region
+      options:
+        - EU
+        - NA
+        - ASIA
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: resolution
+    attributes:
+      label: Resolution, and full screen or window
+      description: >
+        From the game's graphics settings. The garage lays itself out at five
+        breakpoints, 1280x768, 1366x768, 1600x900, 1920x1080 and 2560x1440, and
+        anything about the placement or the size of a thing usually belongs to
+        one of them. This is the most useful line in the report.
+      placeholder: "1920x1080, full screen"
+    validations:
+      required: true
+  - type: input
+    id: interface-scale
+    attributes:
+      label: Interface scale
+      description: From the game's settings, where it is called Interface scale.
+      placeholder: "auto"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: >
+        The last lines of game.log, in the game folder. The mod's own lines
+        there are tagged [StyleCatalogue]. The lines from around the time it
+        went wrong are enough; the whole file is not needed.
+      render: text
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: >
+        For anything about placement or appearance, a screenshot settles in one
+        look what a paragraph cannot. Drag the image into this box.
+  - type: input
+    id: other-mods
+    attributes:
+      label: Other mods installed
+      description: Anything else in mods/ or res_mods/, or "none".
+      placeholder: "none"

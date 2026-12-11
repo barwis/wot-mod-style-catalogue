@@ -1,0 +1,28 @@
+name: Idea
+description: Suggest something the mod could do, or could do differently.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Two things the mod will not do, so that nobody spends time on them: it
+        never buys anything and never puts a style on a tank by itself, and it
+        ships no game art of its own. The README explains both under
+        Contributing.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you would like, and what you are trying to get done with it.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do now
+      description: How you manage without it today, in the game or outside it.
+  - type: input
+    id: client-version
+    attributes:
+      label: Client version
+      placeholder: "2.4.2.1"
