@@ -254,6 +254,18 @@ What a change should keep to:
 By opening a pull request you agree that your change is published under the
 [MIT licence](LICENSE), like the rest of the repository.
 
+## Support
+
+The mod is free and stays free. The package on the
+[releases page](https://github.com/barwis/wot-mod-style-catalogue/releases) is
+the whole of it, with nothing held back and nothing behind a payment, and that
+is not going to change.
+
+If it has saved you some time and you feel like buying a coffee, the **Sponsor**
+button at the top of this page is there for it. It is a tip and nothing more:
+no feature, no support and no place in a queue comes with it, and not using it
+costs you nothing.
+
 ## Disclaimer
 
 This is an unofficial, fan-made modification. It is not affiliated with or
