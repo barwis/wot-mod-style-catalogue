@@ -3,7 +3,7 @@
 A garage mod for World of Tanks that lists the styles for the tank you have
 selected in one side panel, and shows any of them on the tank with one click.
 
-[![Download](https://img.shields.io/badge/Download-0.1.2%20for%20WoT%202.4.2.1-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.2/com.github.style_catalogue_0.1.2_wot_2.4.2.1.wotmod)
+[![Download](https://img.shields.io/badge/Download-0.1.3%20for%20WoT%202.4.2.1-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.3/com.github.style_catalogue_0.1.3_wot_2.4.2.1.wotmod)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/barwis)
 
 In the garage, click the open-book hexagon beside the crew, vehicle and
@@ -29,6 +29,11 @@ screen shows it on your tank, with what the game knows about it beside.
   style tooltip says: concealment bonus, characteristics, which vehicles the
   style suits (with the game's nation and class icons) and which of your
   vehicles wear it.
+- **List or Grid.** The list gives a style a row apiece, with its prices and
+  details. The grid drops all that and shows the pictures three or four to a
+  row, by how much width the screen can spare, which fits roughly three times
+  as many styles on screen. The name stays readable on every tile, and
+  hovering one brings its season and badges back.
 - **Search** by name or description. It forgives a typo or two in longer
   words.
 - **One message, once per version.** The first time a new version runs, the
@@ -63,7 +68,7 @@ The Lesta client is not supported.
 ## Install
 
 1. Download the package for your client:
-   [`com.github.style_catalogue_0.1.2_wot_2.4.2.1.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.2/com.github.style_catalogue_0.1.2_wot_2.4.2.1.wotmod)
+   [`com.github.style_catalogue_0.1.3_wot_2.4.2.1.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.3/com.github.style_catalogue_0.1.3_wot_2.4.2.1.wotmod)
    for World of Tanks 2.4.2.1. Other versions, and what changed in each, are
    on the [releases page](https://github.com/barwis/wot-mod-style-catalogue/releases).
    You can also [build it yourself](#building).
@@ -176,7 +181,7 @@ listed above.
 
 ## Status
 
-Version 0.1.2. Every release is listed in [CHANGELOG.md](CHANGELOG.md).
+Version 0.1.3. Every release is listed in [CHANGELOG.md](CHANGELOG.md).
 What has and has not been checked:
 
 - Run and tested on the EU client 2.4.2.1 as a development install (files in

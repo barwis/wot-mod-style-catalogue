@@ -7,7 +7,7 @@
 
     var IS_GAMEFACE = (typeof engine !== 'undefined' && engine.isAttached);
 
-    var BASE_WIDTH = 420;
+    var BASE_WIDTH = 560;
     var BASE_HEIGHT = 1080;
 
     // -- State --
@@ -15,6 +15,9 @@
     var dataVehicle = '';
     var bridgeError = '';
     var modelHooked = false;
+    // 'list' or 'grid'. The cards are the same in both; only the layout
+    // changes, in CSS.
+    var viewMode = 'list';
     var lastCatalogueRaw = null;
     var filteredStyles = [];
     var selectedId = null;
@@ -31,6 +34,7 @@
 
     // -- DOM refs --
     var panelEl, listEl, searchEl, countEl, applyBtn;
+    var viewBtns;
     // The list of offers that Buy opens for a style sold in several ways.
     var buyMenuEl;
     // Whether the Store's offers are in: [idle|loading|ready|error, why not].
@@ -46,19 +50,47 @@
     var tipTarget = null;
 
     var panelHeight = 0;
+    // The panel is not always the same width: a narrow screen gets a
+    // narrower one, and two columns of pictures instead of three. Both
+    // numbers come from the game, which knows the breakpoint.
+    var panelWidth = 0;
+    // Until the game says otherwise, the count that goes with BASE_WIDTH.
+    var gridCols = 4;
+    var gridTile = '';
+    var panelPx = 0;
+    var gridStyleEl = null;
+    var GRID_GAP = 8;
+    // What the right-hand edge gives up, so that the grid ends as far from
+    // the panel's border as it starts from it and lines up with the search
+    // box and the buttons above. It matches the header's padding, not the
+    // scrollbar: the scrollbar's thumb is drawn 8 to 12px in from the
+    // border and stays clear of a tile that stops at 16.
+    //
+    // The renderer also keeps part of the row back for a scrollbar it never
+    // draws -- that is why the tiles are measured in pixels and not in
+    // percentages -- and this margin has to cover that reserve as well, or
+    // the last column wraps to a row of its own. The reserve was put at
+    // about 15px when the percentages failed, so 16 is the smallest honest
+    // figure here; if a column ever drops, this is the number to raise.
+    var SCROLL_MARGIN = 16;
 
     function applyScale() {
-        if (!IS_GAMEFACE) return;
-        try {
-            var scale = 1;
-            if (typeof viewEnv !== 'undefined' && viewEnv.getScale) {
-                scale = viewEnv.getScale();
-                if (!scale || scale <= 0) scale = 1;
-            }
-            var w = Math.round(BASE_WIDTH * scale);
-            // The game says how tall the panel may be: it has to stay
-            // between the lobby's top and bottom bars.
-            var h = panelHeight || Math.round(BASE_HEIGHT * scale);
+        var scale = 1;
+        if (IS_GAMEFACE) {
+            try {
+                if (typeof viewEnv !== 'undefined' && viewEnv.getScale) {
+                    scale = viewEnv.getScale();
+                    if (!scale || scale <= 0) scale = 1;
+                }
+            } catch (e) {}
+        }
+        // The game says how wide the panel is and how tall it may be: it
+        // has to stay between the lobby's top and bottom bars, and it is
+        // narrower on a screen that cannot spare the width.
+        var w = panelWidth || Math.round(BASE_WIDTH * scale);
+        var h = panelHeight || Math.round(BASE_HEIGHT * scale);
+        panelPx = w;
+        if (IS_GAMEFACE) try {
             var panel = document.getElementById('style-catalogue');
             if (panel) {
                 panel.style.width = w + 'px';
@@ -72,7 +104,79 @@
                 viewEnv.resizeViewPx(w, h);
             }
         } catch (e) {}
+        applyGrid();
         updateScrollbarSoon();
+    }
+
+    /* The tiles are sized here rather than in the stylesheet, because the
+       panel's width is not fixed: it follows the screen's breakpoint, and
+       so does the number of columns. One sum covers every width.
+
+       The list's box, less its own left padding and the margin at the right
+       edge, is what the row has to spend; the tiles divide what is left of
+       it once the gaps between them are taken out. At the width this was
+       drawn for it comes to the same 168px tile in a 520px row that the
+       stylesheet used to name outright. */
+    function applyGrid() {
+        // Worked out from the width the panel is being given, never read
+        // back off the page. The renderer does not lay the panel out again
+        // before this runs, so a measurement here is the width the panel
+        // had a moment ago: that is what put a 255px tile in a 420px panel
+        // when the screen changed shape. The panel's own border is the
+        // only thing between its width and the list's.
+        var span = (panelPx || BASE_WIDTH) - 2 - 16 - SCROLL_MARGIN;
+        if (span < 120) return;
+        var cols = gridCols > 2 ? gridCols : 2;
+        var tile = Math.floor((span - (cols - 1) * GRID_GAP) / cols);
+        // A tile this small is not a picture any more; drop a column first.
+        while (cols > 2 && tile < 90) {
+            cols -= 1;
+            tile = Math.floor((span - (cols - 1) * GRID_GAP) / cols);
+        }
+        if (tile < 60) return;
+        // The division leaves pixels over -- four tiles of 125 and three
+        // gaps of 8 come to 524 of the 526 there are -- and those pixels
+        // showed up as a row of tiles ending two short of the buttons above
+        // it. They are spent on the gaps instead: shrink the tile a pixel
+        // at a time until what is left over divides evenly between them.
+        // Four steps at the most, and the gap only ever grows, so the tiles
+        // still end exactly on the span.
+        var gap = GRID_GAP;
+        if (cols > 1) {
+            for (var step = 0; step < cols; step++) {
+                var slack = span - cols * tile;
+                if (slack % (cols - 1) === 0) {
+                    gap = slack / (cols - 1);
+                    break;
+                }
+                tile -= 1;
+            }
+        }
+        if (tile + 'x' + cols + 'x' + gap === gridTile) return;
+        gridTile = tile + 'x' + cols + 'x' + gap;
+        // Three columns or more make a 4:3 tile. Two is only ever reached
+        // by the loop above, on a panel too narrow for the count the game
+        // asked for, and there the tile goes 16:9 instead: two columns of
+        // 4:3 would be 140px tall apiece and save about 4px of scrolling a
+        // style over the plain list, which is no reason to leave it. The
+        // wider crop costs nothing: the pictures are wider than they are
+        // tall to begin with, and the list view crops them harder still.
+        var high = Math.round(tile * (cols >= 3 ? 0.75 : 0.5625));
+        if (gridStyleEl === null) {
+            gridStyleEl = document.createElement('style');
+            var head = document.getElementsByTagName('head')[0] || document.body;
+            head.appendChild(gridStyleEl);
+        }
+        gridStyleEl.textContent =
+            '#style-catalogue.view-grid .style-card{' +
+            'flex-basis:' + tile + 'px;width:' + tile + 'px;' +
+            'min-width:' + tile + 'px;max-width:' + tile + 'px;' +
+            'height:' + high + 'px}' +
+            '#style-catalogue.view-grid .list-section,' +
+            '#style-catalogue.view-grid .store-note,' +
+            '#style-catalogue.view-grid .empty-state{' +
+            'flex-basis:' + span + 'px;width:' + span + 'px;min-width:' + span + 'px}' +
+            '#style-catalogue.view-grid .styles-list{gap:' + gap + 'px}';
     }
 
     // Wulf scalar properties can arrive as { value: ... } wrappers.
@@ -174,8 +278,13 @@
 
     function applyState(state) {
         if (!state || !state.incompatible) return;
-        if (state.height && state.height !== panelHeight) {
-            panelHeight = state.height;
+        if ((state.height && state.height !== panelHeight) ||
+            (state.width && state.width !== panelWidth) ||
+            (state.columns && state.columns !== gridCols)) {
+            if (state.height) panelHeight = state.height;
+            if (state.width) panelWidth = state.width;
+            if (state.columns) gridCols = state.columns;
+            gridTile = '';
             applyScale();
         }
         var vehicle = state.vehicle || '';
@@ -249,6 +358,7 @@
         searchEl = document.getElementById('search');
         countEl = document.getElementById('style-count');
         filterBtns = document.querySelectorAll('#style-catalogue .category-filters .filter-btn');
+        viewBtns = document.querySelectorAll('#style-catalogue .view-filters .filter-btn');
 
         var closeBtn = document.getElementById('btn-close');
         if (closeBtn) {
@@ -292,6 +402,9 @@
 
         for (var i = 0; i < filterBtns.length; i++) {
             filterBtns[i].addEventListener('click', onFilterClick);
+        }
+        for (var v = 0; v < viewBtns.length; v++) {
+            viewBtns[v].addEventListener('click', onViewClick);
         }
 
         listEl.addEventListener('click', onListClick);
@@ -839,6 +952,27 @@
     function onSearch() {
         searchQuery = searchEl.value.toLowerCase().trim();
         applyFilters();
+    }
+
+    function onViewClick(e) {
+        setView(e.currentTarget.getAttribute('data-view'));
+    }
+
+    // The list keeps every card it has built, so changing the layout is a
+    // class and nothing more. What does change is how many cards fill the
+    // screen, so ask for more if the ones we have no longer reach the end.
+    function setView(mode) {
+        if (!mode || mode === viewMode) return;
+        viewMode = mode;
+        panelEl.classList.remove('view-list', 'view-grid');
+        panelEl.classList.add('view-' + viewMode);
+        for (var i = 0; i < viewBtns.length; i++) {
+            var on = viewBtns[i].getAttribute('data-view') === viewMode;
+            viewBtns[i].classList[on ? 'add' : 'remove']('active');
+        }
+        applyGrid();
+        appendIfNearEnd();
+        updateScrollbarSoon();
     }
 
     function onFilterClick(e) {

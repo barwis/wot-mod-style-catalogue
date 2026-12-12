@@ -232,6 +232,24 @@ client".
 Gameface is not a browser. What this mod ran into:
 
 - No scrollbar is drawn for a scrolling element; the panel draws its own.
+  It does still keep part of a row back for the scrollbar it will not draw,
+  about 15px of it, and a percentage width is resolved against the box
+  before that is taken out. A row of three tiles at 31% each therefore
+  measured as fitting and then wrapped to two. The grid's tiles are sized in
+  whole pixels for that reason, in `applyGrid()`, and the margin that covers
+  the reserve is `SCROLL_MARGIN`.
+- `display: grid` is not honoured: a grid container lays out as a single
+  column. `display: flex` with `flex-wrap: wrap` and `gap` does work, and
+  that is what the grid view is built from.
+- The `flex` shorthand is ignored. `flex: 0 0 48%` left the cards free to
+  shrink and a row of forty hairlines is what that looked like. The
+  longhands (`flex-grow`, `flex-shrink`, `flex-basis`) and `width` with
+  `min-width` and `max-width` are all honoured, so the grid writes the
+  width several ways over and one surviving is enough.
+- A size set on an element is not readable back in the same turn. Setting
+  the panel's width and then measuring it returns the width it had before,
+  which once put a 255px tile in a 420px panel. Work from the number you
+  are about to set, not from the page.
 - Mouse wheel `deltaY` has the opposite sign from browsers.
 - Element sizes are only right a frame or two after the page changes, so
   measuring is deferred with two `requestAnimationFrame` calls.

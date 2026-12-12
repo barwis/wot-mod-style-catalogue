@@ -49,7 +49,22 @@ _parent_size = None
 # or a new interface scale leaves it in the wrong place and the wrong size.
 _placed = None
 
-_PANEL_WIDTH = 420
+# How wide the panel is, in rem, by the breakpoints the screen's width
+# reaches, and how many columns of pictures the grid lays out in it. A wide
+# panel takes four, which comes to a 124px tile; where the screen cannot
+# spare the width the panel is 420 -- what it was before the grid existed,
+# so nothing narrows below what it was -- and three columns come to 121px,
+# all but the same picture, so the narrow screen loses a column and not the
+# size of the thing it is showing. The page is told both numbers rather
+# than working the second out from the first: then they cannot disagree.
+_PANEL_WIDTH = {
+    'extraSmall': 420, 'small': 420, 'medium': 420,
+    'large': 560, 'extraLarge': 560,
+}
+_GRID_COLUMNS = {
+    'extraSmall': 3, 'small': 3, 'medium': 3,
+    'large': 4, 'extraLarge': 4,
+}
 # The panel stays clear of the lobby's top bar (currencies) and bottom bar
 # (server, settings, notifications). Neither has one height: both are sized
 # by the breakpoints the screen's width reaches, and the client gives them
@@ -160,6 +175,8 @@ def _build_state(styles):
         'store': _store_status(),
         'opened': _open_count,
         'height': _panel_layout()[1],
+        'width': _panel_width(),
+        'columns': _grid_columns(),
     }, separators=(',', ':'))
 
 
@@ -645,6 +662,16 @@ def _ui_scale():
         return scale if scale > 0 else 1.0
     except Exception:
         return 1.0
+
+
+def _panel_width():
+    """How wide the panel is in pixels, for the screen it is on."""
+    return int(round(_PANEL_WIDTH[width_breakpoint()] * _ui_scale()))
+
+
+def _grid_columns():
+    """How many columns of pictures the grid view lays out."""
+    return _GRID_COLUMNS[width_breakpoint()]
 
 
 def _panel_layout():

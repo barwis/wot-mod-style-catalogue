@@ -4,7 +4,7 @@
 html, body {
     margin: 0;
     padding: 0;
-    width: 420px;
+    width: 560px;
     height: 1080px;
     background: transparent;
     overflow: hidden;
@@ -12,7 +12,7 @@ html, body {
 
 #style-catalogue {
     position: relative;
-    width: 420px;
+    width: 560px;
     height: 1080px;
     /* Warm translucent grey, as in the game's own side lists. */
     background: linear-gradient(180deg, rgba(64, 62, 58, 0.93) 0%, rgba(42, 41, 38, 0.95) 100%);
@@ -147,10 +147,14 @@ html, body {
     color: #ffffff;
 }
 
+/* Both side paddings match the header's, so the cards line up with the
+   search box and the filter buttons above them at each edge. The scrollbar
+   is drawn inside the right one: its thumb sits 8 to 12px in from the
+   panel's border, which leaves it clear of a card ending 17px in. */
 #style-catalogue .styles-list {
     flex: 1;
     overflow-y: auto;
-    padding: 10px 18px 10px 12px;
+    padding: 10px 16px;
 }
 
 /* The list's scrollbar, as on the game's own lists: a thin track with a
@@ -739,4 +743,223 @@ html, body {
 
 #style-catalogue .style-card.applied .style-name {
     color: #fcd28b;
+}
+
+/* ---------------------------------------------------------------------------
+   Grid views.
+
+   The same cards as the list, laid out in columns. In a row the picture sits
+   in a 132px strip and the text takes the other 288px; in a tile the picture
+   fills the whole thing and the text sits on it over a scrim, which is where
+   the height comes back. Measured per style, at the panel's 420px:
+
+       list        68px     420 x 60
+       2 columns   60px     206 x 111
+       3 columns   34px     135 x 94
+
+   Two columns is for browsing, when the artwork is the thing you are judging.
+   Three is for hunting, when you know roughly what you want and the picture
+   is only there to help you find it.
+   --------------------------------------------------------------------------- */
+
+#style-catalogue .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#style-catalogue .view-filters .filter-btn {
+    padding: 5px 9px;
+    min-width: 22px;
+}
+
+/* The two View buttons are drawn here rather than taken from the game.
+   Every icon in gui-part1 to gui-part4 was searched and the client has no
+   list or grid pair: the nearest thing is the hangar carousel's two-row
+   toggle, which has no counterpart, so one button would have been a picture
+   and the other a word. These are plain boxes laid out with flex -- no
+   background images, no gradients, no nth-child -- which is the part of CSS
+   the renderer is known to honour. The word each button used to carry has
+   moved to the front of its hover explanation, so nothing is lost by it. */
+#style-catalogue .view-ico {
+    display: flex;
+    width: 14px;
+    height: 14px;
+}
+
+#style-catalogue .view-ico i {
+    background: #b9b6ad;
+}
+
+#style-catalogue .filter-btn:hover .view-ico i,
+#style-catalogue .filter-btn.active .view-ico i {
+    background: #ffffff;
+}
+
+/* Three rules, one above the other: a row to a style. */
+#style-catalogue .ico-list {
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+#style-catalogue .ico-list i {
+    width: 14px;
+    height: 2px;
+}
+
+/* Four squares. The grid itself is three columns or four by the width of
+   the screen, so the icon stands for the idea and not for the count. */
+#style-catalogue .ico-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-content: space-between;
+}
+
+#style-catalogue .ico-grid i {
+    width: 6px;
+    height: 6px;
+}
+
+/* ------------------------------------------------------------------
+   Grid view: three columns of pictures.
+
+   Flex, not grid: the renderer lays `display: grid` out as a single column.
+   It does honour flex and `gap`, which the header already relies on.
+
+   The tile width is in pixels, not a percentage, because the renderer
+   resolves a percentage against the list's padding box but wraps the row
+   inside a box about 17px narrower, where the scrollbar sits. 31% asked for
+   three tiles that would not fit in the row they were measured against, and
+   two columns is what came out. Pixels are measured against nothing.
+
+   The grid drops the list's right padding: the row's own blank margin, the
+   one the renderer keeps for the scrollbar, is wider than the scrollbar is,
+   so the tiles stay clear of it without being padded away from it as well.
+
+   The tiles' own width and height are not here. The panel is 560px wide on
+   a screen that can spare it and 420px where it cannot, with four columns
+   or three to match, so the sizes are worked out in applyGrid() in app.js
+   from the width the panel actually has. */
+#style-catalogue.view-grid .styles-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 8px;
+    padding-right: 0;
+}
+
+/* applyGrid() writes the width four times over, and this is why: the
+   renderer ignored the `flex: 0 0 48%` shorthand, which left the cards free
+   to shrink, and a row of forty hairlines is what that looks like.
+   Longhands, a width and a min/max pin the tile from every direction, so
+   one property surviving is enough. These two are what is left once the
+   width and height are taken out: they hold for any tile size.
+
+   Headings, the store note and the empty message keep a line to themselves.
+   applyGrid() gives them the grid's full span rather than 100%, so the rule
+   under a heading ends exactly 16px from the panel's border, in line with
+   the search box and the buttons above. Rounding the tiles to whole pixels
+   can leave the last column a pixel or two short of that line; the heading
+   is the straight edge the eye follows, so it is the one that is exact. */
+#style-catalogue.view-grid .style-card {
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-bottom: 0;
+    min-height: 0;
+}
+
+#style-catalogue.view-grid .list-section,
+#style-catalogue.view-grid .store-note,
+#style-catalogue.view-grid .empty-state {
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+#style-catalogue.view-grid .list-section {
+    margin: 4px 0 0 0;
+}
+
+/* The applied style is spaced out in the list; in a grid that would knock
+   its column out of line, so the gold border carries it alone. */
+#style-catalogue.view-grid .style-card.applied {
+    margin-top: 0;
+    overflow: hidden;
+}
+
+#style-catalogue.view-grid .style-card.applied .applied-marker,
+#style-catalogue.view-grid .style-card.applied .applied-hit {
+    display: none;
+}
+
+#style-catalogue.view-grid .card-thumb {
+    width: 100%;
+}
+
+/* The scrim runs bottom to top instead of left to right, so the name reads
+   over artwork of any colour. The last two stops are a lighter scrim under
+   the badges at the top of the tile, which were lost over bright artwork:
+   one gradient with a clear middle, rather than a second background layer
+   that may not be drawn. The overlay is written before the badges and the
+   name, so it sits behind both. */
+#style-catalogue.view-grid .card-overlay {
+    width: 100%;
+    background: linear-gradient(0deg,
+        rgba(28, 27, 25, 0.94) 0%,
+        rgba(28, 27, 25, 0.78) 28%,
+        rgba(28, 27, 25, 0.22) 55%,
+        rgba(28, 27, 25, 0) 72%,
+        rgba(28, 27, 25, 0.22) 84%,
+        rgba(28, 27, 25, 0.44) 96%,
+        rgba(28, 27, 25, 0.50) 100%);
+}
+
+#style-catalogue.view-grid .card-content {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 6px 8px;
+}
+
+#style-catalogue.view-grid .style-name {
+    font-size: 13px;
+    padding-right: 0 !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The grid never shows which vehicles a style fits, hover included. The
+   grid is for finding a style by its picture; the list view is where a
+   style's details are read, and a line that can run to a dozen tank names
+   does not belong over a 121px tile.
+
+   The season and the badges beside it are what you only want for one style
+   at a time. The card content is anchored to the bottom of the tile, so
+   this grows upwards over the picture and the tile itself never moves:
+   nothing below it jumps. */
+#style-catalogue.view-grid .style-vehicles {
+    display: none;
+}
+
+#style-catalogue.view-grid .style-meta {
+    display: none;
+}
+
+#style-catalogue.view-grid .style-card:hover .style-meta {
+    display: block;
+}
+
+#style-catalogue.view-grid .style-card:hover .style-name {
+    white-space: normal;
+    overflow: visible;
+}
+
+/* The price stays put. Comparing prices across the tab at a glance is the
+   whole reason the Shop tab is open, and hover shows one at a time. */
+#style-catalogue.view-grid .style-price {
+    font-size: 11px;
 }
