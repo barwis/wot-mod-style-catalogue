@@ -84,6 +84,7 @@ PYTHON_FILES = [
     'scripts/client/gui/mods/style_catalogue/heading.py',
     'scripts/client/gui/mods/style_catalogue/menu_button.py',
     'scripts/client/gui/mods/style_catalogue/greeting.py',
+    'scripts/client/gui/mods/style_catalogue/settings.py',
 ]
 
 # Development only, from dev/: never packaged.

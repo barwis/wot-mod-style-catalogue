@@ -3,6 +3,68 @@
 Every released version, newest first. Each one is built for a named World of
 Tanks client; the client version is in the package's file name.
 
+## 0.1.4 - 2026-12-12, for client 2.4.2.1
+
+**If you are coming from v0.1.1, this brings three versions at once.** 0.1.2
+and 0.1.3 were written but never published, so everything in their entries
+below arrives with this one: the fix for the empty panel on a first start,
+the grid view, the wider panel, and the panel remembering which view you
+left it on.
+
+Added:
+
+- **Favourites.** Every style you own carries a star in its bottom right
+  corner, in the list and on a grid tile alike. Click it and the style is
+  kept; click it again and it is not. A starred style rises to the top of
+  whichever group it is already in -- the ones made for the tank you are in,
+  or the rest -- so that the styles you keep coming back to are the first
+  you see. There is no separate Favourites group: a heading would only
+  repeat what the gold stars already say, and it would list the same style
+  twice.
+- **Styles in the Shop have no star.** Favourites are a shortlist of what
+  you can put on a tank today, and the Shop tab is already a list of what
+  you have not bought. The star above the list goes out with that tab for
+  the same reason. A style bought later can be starred then, on the Owned
+  tab where it lands.
+- **It moves as you watch.** Starring a style slides it to its new place and
+  slides the cards it passes down to theirs, leaving a dashed outline for a
+  moment in the spot it set off from. Nothing is rebuilt and the scroll
+  position is kept.
+- **A star above the list**, beside the View buttons, cuts the panel down to
+  the starred styles alone. It starts unlit every time the client does: it is
+  a way of looking at the list for a moment rather than a way of keeping it.
+- The star is the client's own, in the two tints the garage uses for a
+  benefit a tank has and one it has not. Nothing is drawn here. An unstarred
+  style wears a faint one that brightens as the cursor crosses its card, so
+  that a panel of 174 pictures is not also a panel of 174 stars.
+
+Changed:
+
+- **`_seen.json` moved** from `res_mods/<client version>/` to
+  `mods/configs/style_catalogue/`, and the mod carries the old file across the
+  first time 0.1.4 runs. The old path has the client version in it, so every
+  patch left the file behind. That cost nothing while it held a greeting note
+  and a view preference; it is not acceptable for a list of favourites the
+  player built by hand, one star at a time.
+- **The file is created at startup** rather than at the first write, so that
+  it exists from a player's first launch instead of depending on whether the
+  greeting got through.
+
+Known:
+
+- The applied style keeps the head of its group, above the starred ones:
+  what is on the tank right now is a fact about the tank, where a star is a
+  preference.
+- Unstarring a style sends it back to where the catalogue has it, which is
+  usually far enough down the list that it leaves the screen. If it belongs
+  past the end of what has been built, it is simply taken out, and arrives in
+  its proper place as you scroll on.
+- The one place a star moves nothing is under the star filter above the list.
+  An unstarred style has no place in a list of starred ones, and taking it
+  away as it is clicked would make a mis-click unrecoverable; it stays until
+  the list is next built.
+- Favourites are kept per game installation, not per account.
+
 ## 0.1.3 - 2026-12-12, for client 2.4.2.1
 
 Added:
@@ -19,6 +81,11 @@ Added:
   breakpoint up, 420 below it, which is what it was before. The game works
   out both the width and the column count from the lobby's own breakpoints
   and tells the page; the page never guesses.
+- **The panel opens the way you left it.** List or Grid, whichever you chose
+  last, is kept in `_seen.json` beside the greeting's note and sent to the
+  page with everything else. It is written the moment you switch rather than
+  when the panel closes, because a battle or a client that stops takes the
+  panel away without closing it.
 
 Changed:
 

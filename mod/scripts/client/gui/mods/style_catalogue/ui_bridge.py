@@ -174,6 +174,8 @@ def _build_state(styles):
         'shop': shop,
         'store': _store_status(),
         'opened': _open_count,
+        'view': _chosen_view(),
+        'favourites': _favourites(),
         'height': _panel_layout()[1],
         'width': _panel_width(),
         'columns': _grid_columns(),
@@ -266,7 +268,7 @@ def _build_view(layout_id):
             self._initial_payload = payload
             self._initial_detail = detail
             self._initial_catalogue = catalogue
-            super(_StylesModel, self).__init__(properties=3, commands=3)
+            super(_StylesModel, self).__init__(properties=3, commands=5)
 
         def _initialize(self):
             super(_StylesModel, self)._initialize()
@@ -278,6 +280,8 @@ def _build_view(layout_id):
             self.onPreview = self._addCommand('onPreview')
             self.onClose = self._addCommand('onClose')
             self.onApply = self._addCommand('onApply')
+            self.onView = self._addCommand('onView')
+            self.onFavourite = self._addCommand('onFavourite')
 
         def setPayload(self, value):
             self._setString(0, value)
@@ -292,6 +296,8 @@ def _build_view(layout_id):
     model.onPreview += _on_preview_command
     model.onClose += _on_close_command
     model.onApply += _on_apply_command
+    model.onView += _on_view_command
+    model.onFavourite += _on_favourite_command
     settings = ViewSettings(layoutID=layout_id, flags=ViewFlags.VIEW, model=model)
     return ViewImpl(settings), model
 
@@ -326,6 +332,57 @@ def _on_apply_command(*args):
     BigWorld.logInfo('StyleCatalogue', 'Apply command: args=%r -> %r, button %r' % (args, style_id, which), '')
     from gui.mods.style_catalogue import core
     core.apply_style(style_id, which)
+
+
+def _on_view_command(*args):
+    """The page says which view the player switched to; remember it.
+
+    Only the page knows this: the two buttons are its own and nothing on the
+    Python side sees the click. It is written to disk as it happens rather
+    than when the panel closes, because the panel is not always closed -- a
+    battle or a client that stops takes it away without a word."""
+    mode = None
+    try:
+        arg = args[0] if args else None
+        if hasattr(arg, 'get'):
+            arg = arg.get('view')
+        if arg:
+            mode = str(arg)
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'View command parse error: %s' % str(e), '')
+    if mode not in ('list', 'grid'):
+        BigWorld.logInfo('StyleCatalogue', 'View command: ignoring %r' % (mode,), '')
+        return
+    from gui.mods.style_catalogue import settings
+    settings.put('view', mode)
+
+
+def _on_favourite_command(*args):
+    """The page says a star was clicked; remember it.
+
+    Written to disk as it happens, for the same reason the view preference
+    is: a battle or a client that stops takes the panel away without a word,
+    and a star the player set an hour ago should not go with it.
+
+    The state is deliberately not republished afterwards. The page has
+    already drawn the star, and a fresh state would rebuild the list under
+    the player's cursor and send it back to the top. Within a session the
+    page is the one that knows; the file is read again when the panel opens."""
+    style_id = None
+    on = True
+    try:
+        arg = args[0] if args else None
+        if hasattr(arg, 'get'):
+            on = bool(int(arg.get('on') or 0))
+            arg = arg.get('id')
+        if arg:
+            style_id = int(arg)
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Favourite command parse error: %s' % str(e), '')
+    if style_id is None:
+        return
+    from gui.mods.style_catalogue import settings
+    settings.set_favourite(style_id, on)
 
 
 def _on_close_command(*args):
@@ -672,6 +729,23 @@ def _panel_width():
 def _grid_columns():
     """How many columns of pictures the grid view lays out."""
     return _GRID_COLUMNS[width_breakpoint()]
+
+
+def _chosen_view():
+    """The view the player last switched to: 'list' or 'grid'.
+
+    A new player has chosen nothing, and the list is what they get: it is
+    the view that says the most about a style, and the grid is the one you
+    go looking for once the list is in your way."""
+    from gui.mods.style_catalogue import settings
+    mode = settings.get('view', 'list')
+    return mode if mode in ('list', 'grid') else 'list'
+
+
+def _favourites():
+    """The ids of the styles the player has starred."""
+    from gui.mods.style_catalogue import settings
+    return settings.favourites()
 
 
 def _panel_layout():

@@ -67,9 +67,10 @@ disk and not in the index. The panel came up empty and fixed itself on the
 second start. Writing the file again during the session does not help; an
 index built once is built once.
 
-**The page talks back** through three view model commands: `onPreview`,
-`onApply` and `onClose`. The hexagon is a separate page with two of its own,
-`onClick` and `onHover`.
+**The page talks back** through four view model commands: `onPreview`,
+`onApply`, `onClose` and `onView`, the last of which reports which of the two
+views the player switched to. The hexagon is a separate page with two of its
+own, `onClick` and `onHover`.
 
 **Preview.** `preview_screen.open_preview` opens the game's own style preview
 screen (`event_dispatcher.showStylePreview`), or swaps the style in place when
@@ -229,7 +230,17 @@ client".
 
 ## Gameface notes
 
-Gameface is not a browser. What this mod ran into:
+Gameface is not a browser. The gaps are not a matter of the engine being
+old: it is a game UI renderer, and what it carries is roughly the layout
+model of CSS 2.1 and flexbox, plus the parts of CSS 3 that make interfaces
+move -- transitions, transforms, animations and keyframes, all of which the
+client's own pages lean on heavily. What it leaves out is mostly the newer
+layout work, grid above all. So "too old a CSS" is the wrong way to guess at
+a failure, and the right question is whether the client's own pages use the
+thing: `gui-part1` to `gui-part4` hold 532 stylesheets and they settle most
+of these arguments in a single grep.
+
+What this mod ran into:
 
 - No scrollbar is drawn for a scrolling element; the panel draws its own.
   It does still keep part of a row back for the scrollbar it will not draw,
@@ -240,7 +251,9 @@ Gameface is not a browser. What this mod ran into:
   the reserve is `SCROLL_MARGIN`.
 - `display: grid` is not honoured: a grid container lays out as a single
   column. `display: flex` with `flex-wrap: wrap` and `gap` does work, and
-  that is what the grid view is built from.
+  that is what the grid view is built from. The client agrees: `display:
+  grid` appears zero times in all 532 stylesheets of `gui-part1` to
+  `gui-part4`. Treat it as absent.
 - The `flex` shorthand is ignored. `flex: 0 0 48%` left the cards free to
   shrink and a row of forty hairlines is what that looked like. The
   longhands (`flex-grow`, `flex-shrink`, `flex-basis`) and `width` with
@@ -250,7 +263,39 @@ Gameface is not a browser. What this mod ran into:
   the panel's width and then measuring it returns the width it had before,
   which once put a 255px tile in a 420px panel. Work from the number you
   are about to set, not from the page.
+- **Transitions and transforms are supported**, whatever a failure may
+  suggest. The client's own Gameface pages use `transition:` 2,323 times,
+  `transform:` 10,570 times and `@keyframes` 4,500 times, including
+  `transition: opacity .3s ease-in, transform .3s ease-in`; its JavaScript
+  sets `style.transform` inline 185 times. So a transition that does not run
+  is this mod's bug, not a missing feature.
+
+  The favourites re-sort refused to animate twice, and neither time was the
+  renderer's doing. Both versions measured each card's **new** position with
+  `getBoundingClientRect()` in the same turn as the DOM reorder that caused
+  it. By the rule two bullets down, the answer was still the old position,
+  so every card came out as having moved zero pixels, the list of things to
+  animate was empty, and the cards simply appeared in their new places. The
+  first version was blamed on `transition`, the second on `top`/`left`.
+  Neither was at fault.
+
+  Those two wrong diagnoses cost more than the bug. What ended it was
+  measuring instead of guessing: see "Finding out what the renderer
+  honours" below.
+
+  The fix is not to measure. Reordering a list does not move the places a
+  card can sit; it changes which card sits in which. So a card's
+  destination is where the card that held that place was, which was
+  measured before anything moved. `slideFrom()` in `app.js` works that out,
+  offsets each card back to where it was with `top` and `left` -- the cards
+  are already `position: relative` -- and walks them home with its own
+  `requestAnimationFrame` loop.
 - Mouse wheel `deltaY` has the opposite sign from browsers.
+- **The stale-geometry rule bites hardest right after a DOM change**, not
+  only after setting a size. Move, insert or remove an element and every
+  measurement of what that did is a frame or two behind. If code needs to
+  know where things ended up, it either waits two frames -- by which time
+  the player has seen them arrive -- or works it out without asking.
 - Element sizes are only right a frame or two after the page changes, so
   measuring is deferred with two `requestAnimationFrame` calls.
 - View model string properties can arrive wrapped as `{ value: ... }`.
@@ -263,11 +308,56 @@ Gameface is not a browser. What this mod ran into:
 - Game images are addressed as `img://gui/maps/icons/...`, the mod's own
   files as `coui://gui/gameface/style_catalogue/...`.
 
+## Finding out what the renderer honours
+
+The page cannot tell anyone anything. Gameface's console does not reach
+`game.log`, and this client opens no devtools port -- the only listening
+port the game process has is the development REPL's own 2222. So a question
+about the renderer gets answered by guessing, and guessing about this
+renderer has a poor record: the favourites slide was diagnosed wrongly twice
+and shipped broken twice before anyone measured anything.
+
+Two ways to measure, both cheap:
+
+- **Ask the client's own pages.** `gui-part1` to `gui-part4` hold 532
+  stylesheets and a great deal of JavaScript, and a `zipfile` script over
+  them settles most questions in a minute. `display: grid`: zero uses, so it
+  really is absent. `transition:`: 2,323 uses, `transform:`: 10,570,
+  `@keyframes`: 4,500, and 185 places where the client's own JavaScript sets
+  `style.transform` inline. Features WG leans on are not the ones missing.
+- **Ask the running client.** Add a sixth command to the view model whose
+  handler does nothing but `BigWorld.logInfo` what the page hands it, add a
+  function to `app.js` that measures something and calls it, deploy, and
+  read `game.log`. Build it, use it, take it out again, and put `commands=`
+  back to 5 -- that number is kept in step by hand and nothing checks it.
+
+  It is perhaps thirty lines and twenty minutes, and on 2026-12-12 it
+  settled in one run what two rounds of guessing had got wrong:
+
+      relative top:40px moved 40px | inline transform translateY(40px) moved 40px
+      stylesheet transition: midway 48px, settled 284px
+      requestAnimationFrame fired 44 times
+
+  Everything worked. The bug was in the mod. Build the probe before the
+  first guess, not after the second.
+
 ## The greeting, and what it may not say
 
 `greeting.py` puts one message into the garage's service channel
 (`gui.SystemMessages.pushMessage`) the first time a version runs, and records
-that version in `_seen.json`, under the mod's own folder in `res_mods`.
+that version through `settings.py`, which owns `_seen.json` under
+`mods/configs/style_catalogue/`. That file is also where the player's choice
+of list or grid is kept, and the styles they have starred, which is why every
+write merges rather than overwrites: the three keys are written at different
+moments by different code.
+
+It lives under `mods/` rather than `res_mods/<client version>/`, where it was
+until 0.1.4, because that path has the client version in it and a patch
+leaves the file behind. Losing a view preference that way costs nothing;
+losing a list of favourites the player built by hand does. `settings.ensure()`
+runs once at `core.start()`, carries the old file across if it finds one, and
+otherwise creates an empty one, so that the file exists from a player's first
+launch rather than from whenever something first writes to it.
 
 It names the project's page and asks for nothing, and that line is drawn
 deliberately.

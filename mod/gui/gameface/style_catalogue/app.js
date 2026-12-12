@@ -18,8 +18,29 @@
     // 'list' or 'grid'. The cards are the same in both; only the layout
     // changes, in CSS.
     var viewMode = 'list';
+    // The game remembers which of the two the player last chose and sends it
+    // with the state. It is taken once, from the first state that carries
+    // it: after that the buttons are the only thing that changes the view,
+    // or a click would be undone by the next refresh a second later.
+    var viewRestored = false;
+    // The starred style ids, as a set. The game sends them with the state and
+    // takes them back one at a time as the stars are clicked; it is taken
+    // once, like the view, so that a click is not undone by the next refresh.
+    var favourites = {};
+    var favsRestored = false;
+    // Whether the header's star is lit: the list cut down to the starred
+    // styles alone. Unlike the view, this is not remembered between sessions.
+    // It is a way of looking at the list for a moment, not a way of keeping it.
+    var favOnly = false;
     var lastCatalogueRaw = null;
     var filteredStyles = [];
+    // The same styles before they were sorted, in the catalogue's own order.
+    // sorted() always works from this rather than from the list on screen: it
+    // is run again every time a star is clicked, and sorting an already
+    // sorted list is not the same operation twice. Starring a style and
+    // unstarring it would otherwise leave it near the top, having lost the
+    // place it came from.
+    var baseStyles = [];
     var selectedId = null;
     var activeFilter = 'owned';
     var searchQuery = '';
@@ -27,6 +48,12 @@
     var renderedCount = 0;
     // How many rows at the head of the list are made for the current tank.
     var specificCount = 0;
+    // Which of the listed styles are only there because the search forgave a
+    // typo. Kept past applyFilters() because re-sorting on a star needs to
+    // put them back at the bottom where they belong.
+    var fuzzyIds = {};
+    // How long a card takes to slide to its new place.
+    var MOVE_MS = 240;
     var cardEls = {};
     var lastStateRaw = null;
     var detail = null;
@@ -35,6 +62,7 @@
     // -- DOM refs --
     var panelEl, listEl, searchEl, countEl, applyBtn;
     var viewBtns;
+    var favBtn;
     // The list of offers that Buy opens for a style sold in several ways.
     var buyMenuEl;
     // Whether the Store's offers are in: [idle|loading|ready|error, why not].
@@ -287,6 +315,17 @@
             gridTile = '';
             applyScale();
         }
+        if (!viewRestored && state.view) {
+            viewRestored = true;
+            setView(state.view, true);
+        }
+        if (!favsRestored && state.favourites) {
+            favsRestored = true;
+            favourites = {};
+            for (var fv = 0; fv < state.favourites.length; fv++) {
+                favourites[state.favourites[fv]] = true;
+            }
+        }
         var vehicle = state.vehicle || '';
         if (vehicle !== dataVehicle) selectedId = null;
         dataVehicle = vehicle;
@@ -364,6 +403,12 @@
         if (closeBtn) {
             closeBtn.innerHTML = ICON_CLOSE;
             closeBtn.addEventListener('click', onClose);
+        }
+
+        favBtn = document.getElementById('btn-fav');
+        if (favBtn) {
+            favBtn.innerHTML = ICON_STAR_ON + ICON_STAR_OFF;
+            favBtn.addEventListener('click', onFavClick);
         }
 
         tipEl = document.createElement('div');
@@ -465,8 +510,8 @@
     }
 
     function applyFilters() {
-        var fuzzyIds = {};
-        filteredStyles = allStyles.filter(function (s) {
+        fuzzyIds = {};
+        baseStyles = allStyles.filter(function (s) {
             // Styles that cannot go on the current tank are left out.
             if (!s.is_for_current_vehicle) return false;
             if (searchQuery) {
@@ -479,23 +524,67 @@
             }
             if (activeFilter === 'owned' && !s.is_owned) return false;
             if (activeFilter === 'shop' && !s.in_shop) return false;
+            if (favOnly && !favourites[s.id]) return false;
             return true;
         });
-        // Styles made for this very tank come first (the applied one at
-        // their head), then the applied style, the rest, and near-matches.
-        var own = [], applied = [], exact = [], fuzzy = [];
-        for (var i = 0; i < filteredStyles.length; i++) {
-            var f = filteredStyles[i];
-            if (fuzzyIds[f.id]) fuzzy.push(f);
-            else if (f.is_specific) { if (f.is_applied) own.unshift(f); else own.push(f); }
-            else if (f.is_applied) applied.push(f);
-            else exact.push(f);
-        }
-        filteredStyles = own.concat(applied, exact, fuzzy);
-        specificCount = own.length;
+        filteredStyles = sorted(baseStyles);
         render();
         // The tab decides what the footer button is for.
         updateApply();
+    }
+
+    // The order the list is shown in. Kept apart from applyFilters() because
+    // clicking one star runs it again over the styles already on screen,
+    // without filtering or building anything a second time.
+    function sorted(list) {
+        // Styles made for this very tank come first, then the applied style,
+        // the rest, and near-matches.
+        var own = [], applied = [], exact = [], fuzzy = [];
+        for (var i = 0; i < list.length; i++) {
+            var f = list[i];
+            if (fuzzyIds[f.id]) fuzzy.push(f);
+            else if (f.is_specific) own.push(f);
+            else if (f.is_applied) applied.push(f);
+            else exact.push(f);
+        }
+        // Starred styles rise to the head of the group they are already in,
+        // rather than being gathered into a group of their own: a heading
+        // saying "Favourites" would only repeat what the gold stars beside
+        // the names already say, and it would show the same style twice.
+        own = starredFirst(own);
+        exact = starredFirst(exact);
+        // A near-match earned its place at the bottom by being a near-match.
+        // A starred one is still a guess at what was typed, so it rises
+        // within the guesses and no further.
+        fuzzy = starredFirst(fuzzy);
+        // The applied style outranks a star, and keeps the head of its
+        // section: what is on the tank right now is a fact about the tank,
+        // where a star is a preference. (A style that is applied but not
+        // made for this tank is in `applied`, which already sits above the
+        // starred styles of `exact`.)
+        own = appliedFirst(own);
+        specificCount = own.length;
+        return own.concat(applied, exact, fuzzy);
+    }
+
+    // A stable partition: the starred styles in the order they were, then
+    // the rest in the order they were.
+    function starredFirst(list) {
+        var hit = [], rest = [];
+        for (var i = 0; i < list.length; i++) {
+            (favourites[list[i].id] ? hit : rest).push(list[i]);
+        }
+        return hit.concat(rest);
+    }
+
+    function appliedFirst(list) {
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].is_applied) {
+                if (i > 0) list.unshift(list.splice(i, 1)[0]);
+                break;
+            }
+        }
+        return list;
     }
 
     // Typo-tolerant "contains": true when some part of text is within a few
@@ -528,8 +617,20 @@
 
     function emptyReason() {
         if (allStyles.length === 0) return 'No style data loaded';
+        if (favOnly) {
+            if (!hasAnyFavourite()) return 'You have starred no styles yet. Click the star on a style to keep it here.';
+            return searchQuery ? 'None of your starred styles match this search'
+                : 'None of your starred styles fit this tank on this tab';
+        }
         if (activeFilter === 'shop') return 'Nothing on sale for this tank that you do not already own';
         return searchQuery ? 'No styles match this search' : 'You own no styles that fit this tank';
+    }
+
+    function hasAnyFavourite() {
+        for (var id in favourites) {
+            if (favourites[id]) return true;
+        }
+        return false;
     }
 
     function countText() {
@@ -546,6 +647,11 @@
     function icon(path, w, h, cls) {
         return '<img class="' + cls + '" src="' + ICON_BASE + path + '" width="' + w + '" height="' + h + '">';
     }
+
+    // The client's own star, in its two tints: the pair the garage uses for
+    // a benefit a tank has and one it has not. Gold is starred, pale is not.
+    var ICON_STAR_ON = icon('vehicle_hub/benefits/star_gold_40x40.png', 17, 17, 'fav-star fav-on');
+    var ICON_STAR_OFF = icon('vehicle_hub/benefits/star_silver_40x40.png', 17, 17, 'fav-star fav-off');
 
     var ICON_APPLIED = icon('customization/equipped_slot.png', 80, 80, 'applied-marker');
     var ICON_NON_HIST = icon('customization/non_historical_mini.png', 21, 18, 'icon-warning');
@@ -724,6 +830,7 @@
         if (detail && detail.preview && detail.id === s.id) classes += ' previewing';
         if (!s.is_for_current_vehicle) classes += ' incompatible';
         if (s.is_specific) classes += ' specific';
+        if (!s.is_owned) classes += ' nofav';
 
         var html = '<div class="' + classes + '" data-id="' + s.id + '"' +
             (s.is_for_current_vehicle ? '' : ' data-tip="Does not fit the current vehicle"') + '>';
@@ -792,8 +899,27 @@
         }
 
         html += '</div>'; // card-content
+
+        // Bottom right, the same corner in both views, and outside
+        // card-content so that it sits over the picture in the grid. Both
+        // stars are written and the CSS shows one: swapping an <img> source
+        // on a click is a request to the renderer, and this is a class.
+        html += favHtml(s);
+
         html += '</div>'; // style-card
         return html;
+    }
+
+    // Only a style you own can be starred. Favourites are a shortlist of what
+    // you can put on a tank today; a style in the Shop is one you have not
+    // bought, and the Shop tab is already a list of those. A style bought
+    // later can be starred then, on the Owned tab where it lands.
+    function favHtml(s) {
+        if (!s.is_owned) return '';
+        var on = !!favourites[s.id];
+        return '<div class="fav-btn' + (on ? ' on' : '') + '" data-fav="' + s.id +
+            '" data-tip="' + (on ? 'Remove from favourites' : 'Add to favourites') + '">' +
+            ICON_STAR_ON + ICON_STAR_OFF + '</div>';
     }
 
     function render() {
@@ -961,7 +1087,10 @@
     // The list keeps every card it has built, so changing the layout is a
     // class and nothing more. What does change is how many cards fill the
     // screen, so ask for more if the ones we have no longer reach the end.
-    function setView(mode) {
+    //
+    // `restoring` is set when the game is telling us what the player chose
+    // last time, and the choice is not sent back: it came from there.
+    function setView(mode, restoring) {
         if (!mode || mode === viewMode) return;
         viewMode = mode;
         panelEl.classList.remove('view-list', 'view-grid');
@@ -973,6 +1102,7 @@
         applyGrid();
         appendIfNearEnd();
         updateScrollbarSoon();
+        if (!restoring && IS_GAMEFACE) callModel('onView', { view: viewMode });
     }
 
     function onFilterClick(e) {
@@ -986,11 +1116,32 @@
             if (filterBtns[i].getAttribute('data-filter') === name) filterBtns[i].classList.add('active');
             else filterBtns[i].classList.remove('active');
         }
+        // Nothing on the Shop tab can be starred, so the star above the list
+        // could only ever empty it there. It goes out with the tab rather
+        // than leaving the player somewhere with no way back.
+        if (!favBtn) return;
+        var shop = name === 'shop';
+        if (shop) favOnly = false;
+        favBtn.classList[shop ? 'add' : 'remove']('disabled');
+        favBtn.classList[favOnly ? 'add' : 'remove']('active');
+        favBtn.setAttribute('data-tip', shop
+            ? 'Favourites are styles you own: there are none to show on the Shop tab'
+            : favTip());
+    }
+
+    function favTip() {
+        return favOnly
+            ? 'Favourites: showing only the styles you have starred'
+            : 'Favourites: show only the styles you have starred';
     }
 
     function onListClick(e) {
         var node = e.target;
         while (node && node !== listEl) {
+            if (node.classList && node.classList.contains('fav-btn')) {
+                toggleFavourite(node);
+                return;
+            }
             if (node.classList && node.classList.contains('style-card')) {
                 // A style that does not fit the current vehicle is disabled.
                 if (!node.classList.contains('incompatible')) selectCard(node);
@@ -1014,6 +1165,231 @@
         selectedId = id;
         card.classList.add('selected');
         writePreviewRequest(id);
+    }
+
+    function toggleFavourite(btn) {
+        var id = parseInt(btn.getAttribute('data-fav'), 10);
+        if (!id) return;
+        var style = styleById(id);
+        if (!style || !style.is_owned) return;
+        var on = !favourites[id];
+        if (on) favourites[id] = true; else delete favourites[id];
+        btn.classList[on ? 'add' : 'remove']('on');
+        btn.setAttribute('data-tip', on ? 'Remove from favourites' : 'Add to favourites');
+        // Worth re-showing only when the card stays where it is -- starring
+        // one already at the head of its group, or starring under the star
+        // filter, where nothing moves. slideFrom() takes the bubble away
+        // again in every case where the card leaves.
+        if (tipTarget === btn) showTip(btn);
+        if (IS_GAMEFACE) callModel('onFavourite', { id: id, on: on ? 1 : 0 });
+        resortAfterStar(id);
+    }
+
+    // The list takes its new order straight away, and the cards slide to it
+    // rather than appearing in it. The slide is the point: a style that
+    // jumped to the top the instant it was starred would leave the cursor
+    // pointing at whatever took its place, with nothing to say what had
+    // happened. Watching it go says it.
+    //
+    // Nothing is rebuilt. One card is moved in the DOM, every card that the
+    // move displaced is put back where it was with a transform, and they are
+    // all let go on the next frame: the renderer animates them from there.
+    // Rebuilding instead would lose the scroll position and every card's
+    // identity, which is most of what there is to animate.
+    function resortAfterStar(id) {
+        if (!listEl) return;
+        // The star filter is a special case: an unstarred style has no place
+        // in a list of starred ones, and removing it as it is clicked would
+        // make a mis-click unrecoverable. It stays until the list is next
+        // built, which is the one place in the panel where a star does not
+        // move anything.
+        if (favOnly && !favourites[id]) return;
+
+        var before = cardRects();
+        var oldIndex = indexOfStyle(id);
+        filteredStyles = sorted(baseStyles);
+        var newIndex = indexOfStyle(id);
+        if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) return;
+
+        var el = cardEls[id];
+        if (!el) return;
+        if (newIndex >= renderedCount) {
+            // It belongs somewhere past the end of what has been built. Let
+            // it go: what is left on screen is once again exactly the first
+            // `renderedCount - 1` styles of the new order, and the rest
+            // arrive as the list is scrolled.
+            listEl.removeChild(el);
+            delete cardEls[id];
+            renderedCount -= 1;
+            hideTip();
+        } else {
+            // In front of whatever now follows it. A star only ever moves a
+            // card within its own section, so the card after it is in that
+            // section too and there is no heading in between.
+            var next = filteredStyles[newIndex + 1];
+            var anchor = next ? cardEls[next.id] : null;
+            if (anchor) listEl.insertBefore(el, anchor);
+            else listEl.appendChild(el);
+            el.classList.add('moving');
+        }
+        slideFrom(before, id);
+    }
+
+    function styleById(id) {
+        for (var i = 0; i < allStyles.length; i++) {
+            if (allStyles[i].id === id) return allStyles[i];
+        }
+        return null;
+    }
+
+    function indexOfStyle(id) {
+        for (var i = 0; i < filteredStyles.length; i++) {
+            if (filteredStyles[i].id === id) return i;
+        }
+        return -1;
+    }
+
+    // Where every built card is now, in the order they are laid out in.
+    // Taken before anything moves, because after it moves this renderer
+    // cannot be asked: see slideFrom().
+    function cardRects() {
+        var order = [], rect = {};
+        for (var i = 0; i < filteredStyles.length && i < renderedCount; i++) {
+            var id = filteredStyles[i].id;
+            var el = cardEls[id];
+            if (!el || el.parentNode !== listEl) continue;
+            order.push(id);
+            rect[id] = el.getBoundingClientRect();
+        }
+        return { order: order, rect: rect };
+    }
+
+    // Every card that moved is put back where it was and then walked to its
+    // new place, a frame at a time, by the loop below.
+    //
+    // **The renderer does not animate a CSS transition on `transform`.** It
+    // parses both without complaint and then puts the cards straight into
+    // their new places, which is how this was first written and why it had
+    // to be written again. Nothing here asks the renderer to animate
+    // anything: every frame is a number this code worked out.
+    //
+    // The offset is `top` and `left` rather than a transform. The cards are
+    // already `position: relative`, so an offset on one moves what is drawn
+    // and leaves its neighbours where they are -- the same effect a
+    // transform would have had, out of the oldest part of CSS, which is the
+    // part this renderer has never been seen to drop.
+    function slideFrom(before, movedId) {
+        var movers = [];
+        var view = listEl.getBoundingClientRect();
+        // Where each card has landed, worked out rather than measured.
+        //
+        // **Do not measure here.** The cards have just been reordered, and
+        // this renderer does not have their new places for another frame or
+        // two -- `getBoundingClientRect()` goes on reporting where they were.
+        // Measuring here is what made the first two versions of this do
+        // nothing at all: every card came out as having moved zero pixels,
+        // so nothing was ever animated and the list simply snapped.
+        //
+        // It does not need measuring. Reordering the list does not move the
+        // places a card can sit, it only changes which card sits in which.
+        // So a card's destination is where the card that used to hold that
+        // place was, and that was measured before anything moved. Headings
+        // keep their own places -- a star only ever moves a card within its
+        // own section -- so the cards fill the same sequence of slots either
+        // way.
+        var slot = before.order;
+        var was = before.rect;
+        for (var i = 0; i < filteredStyles.length && i < renderedCount; i++) {
+            var id = filteredStyles[i].id;
+            var el = cardEls[id];
+            var from = was[id];
+            var to = was[slot[i]];
+            if (!el || el.parentNode !== listEl || !from || !to) continue;
+            var dx = Math.round(from.left - to.left);
+            var dy = Math.round(from.top - to.top);
+            if (dx === 0 && dy === 0) continue;
+            // A card nobody can see does not need walking there: it is
+            // already in its new place, and the ones on screen are the only
+            // ones worth the frames.
+            if (!overlaps(from, view) && !overlaps(to, view)) continue;
+            el.style.left = dx + 'px';
+            el.style.top = dy + 'px';
+            movers.push({ el: el, dx: dx, dy: dy });
+        }
+        if (movers.length === 0) {
+            clearMoving();
+            return;
+        }
+        // The bubble was hung under a star that is now on its way across the
+        // panel. It is placed once and does not follow anything, so leaving
+        // it there strands it over whichever card slides into that place.
+        // It comes back on its own as soon as the pointer moves.
+        hideTip();
+        var ghost = movedId ? makeGhost(before.rect[movedId]) : null;
+        var start = Date.now();
+        function step() {
+            var t = (Date.now() - start) / MOVE_MS;
+            if (t > 1) t = 1;
+            // Ease out: quick away, gentle into place.
+            var left = 1 - t;
+            var k = 1 - left * left * left;
+            for (var i = 0; i < movers.length; i++) {
+                var m = movers[i];
+                m.el.style.left = Math.round(m.dx * (1 - k)) + 'px';
+                m.el.style.top = Math.round(m.dy * (1 - k)) + 'px';
+            }
+            // The mark left behind fades as the card gets further from it.
+            if (ghost) ghost.style.opacity = String(Math.max(0, 1 - t * 1.6));
+            if (t < 1) {
+                requestAnimationFrame(step);
+            } else {
+                if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+                clearMoving();
+            }
+        }
+        requestAnimationFrame(step);
+    }
+
+    function overlaps(r, view) {
+        return r.bottom > view.top - 40 && r.top < view.bottom + 40;
+    }
+
+    // The empty outline the card leaves behind, so that it is clear where it
+    // set off from and not only where it ended up. It is laid over the panel
+    // rather than put in the list, so that it shifts nothing and is gone
+    // without a trace.
+    function makeGhost(was) {
+        if (!was || !panelEl) return null;
+        var panel = panelEl.getBoundingClientRect();
+        var g = document.createElement('div');
+        g.className = 'card-ghost';
+        g.style.left = Math.round(was.left - panel.left) + 'px';
+        g.style.top = Math.round(was.top - panel.top) + 'px';
+        g.style.width = Math.round(was.width) + 'px';
+        g.style.height = Math.round(was.height) + 'px';
+        panelEl.appendChild(g);
+        return g;
+    }
+
+    // The inline offsets come off once the walk is over, so that nothing the
+    // player does later is moved by accident.
+    function clearMoving() {
+        for (var id in cardEls) {
+            var el = cardEls[id];
+            if (!el) continue;
+            el.style.left = '';
+            el.style.top = '';
+            el.classList.remove('moving');
+        }
+    }
+
+    function onFavClick() {
+        if (favBtn.classList.contains('disabled')) return;
+        favOnly = !favOnly;
+        favBtn.classList[favOnly ? 'add' : 'remove']('active');
+        favBtn.setAttribute('data-tip', favTip());
+        if (tipTarget === favBtn) showTip(favBtn);
+        applyFilters();
     }
 
     function writePreviewRequest(styleId) {

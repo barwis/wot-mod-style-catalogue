@@ -15,6 +15,7 @@ from gui.mods.style_catalogue import store
 from gui.mods.style_catalogue import menu_button
 from gui.mods.style_catalogue import heading
 from gui.mods.style_catalogue import greeting
+from gui.mods.style_catalogue import settings
 
 _is_in_lobby = False
 _vehicle_changed_sub = None
@@ -23,6 +24,10 @@ _scale_sub = False
 
 def start():
     """Called from mod entry point init(). Wire up event listeners."""
+    # Before anything else asks it a question: the settings file is made to
+    # exist here rather than at the first write, so that a fresh install has
+    # somewhere to put a star from the player's very first launch.
+    settings.ensure()
     g_playerEvents.onAccountBecomePlayer += _on_lobby_entered
     g_playerEvents.onAvatarBecomePlayer += _on_battle_entered
     _watch_screen()

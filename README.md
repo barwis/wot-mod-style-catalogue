@@ -3,7 +3,7 @@
 A garage mod for World of Tanks that lists the styles for the tank you have
 selected in one side panel, and shows any of them on the tank with one click.
 
-[![Download](https://img.shields.io/badge/Download-0.1.3%20for%20WoT%202.4.2.1-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.3/com.github.style_catalogue_0.1.3_wot_2.4.2.1.wotmod)
+[![Download](https://img.shields.io/badge/Download-0.1.4%20for%20WoT%202.4.2.1-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.4/com.github.style_catalogue_0.1.4_wot_2.4.2.1.wotmod)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/barwis)
 
 In the garage, click the open-book hexagon beside the crew, vehicle and
@@ -15,6 +15,10 @@ The panel opens on the right. Click a style and the game's own style preview
 screen shows it on your tank, with what the game knows about it beside.
 
 ![The Owned tab: the styles that fit the selected tank, the ones made for that very tank first, with the chosen style on the tank and its description beside](docs/screenshot-catalogue-owned.jpg)
+
+The same tank and the same tab, in the grid view:
+
+![The Owned tab in the grid view: four columns of style pictures, each tile carrying the style's name and its badges](docs/screenshot-catalogue-owned-grid.jpg)
 
 ## What it does
 
@@ -34,6 +38,13 @@ screen shows it on your tank, with what the game knows about it beside.
   row, by how much width the screen can spare, which fits roughly three times
   as many styles on screen. The name stays readable on every tile, and
   hovering one brings its season and badges back.
+- **Favourites.** A star in the corner of every style you own keeps it:
+  starred styles rise to the top of whichever list they are already in, so
+  the ones you keep coming back to are the first you see. The list reorders
+  as you watch, so you can see where a style went. The star above the list
+  narrows the panel to those alone. Styles in the Shop have no star, because
+  a favourite is a style you can put on a tank today. They are remembered
+  between sessions and survive a client update.
 - **Search** by name or description. It forgives a typo or two in longer
   words.
 - **One message, once per version.** The first time a new version runs, the
@@ -68,7 +79,7 @@ The Lesta client is not supported.
 ## Install
 
 1. Download the package for your client:
-   [`com.github.style_catalogue_0.1.3_wot_2.4.2.1.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.3/com.github.style_catalogue_0.1.3_wot_2.4.2.1.wotmod)
+   [`com.github.style_catalogue_0.1.4_wot_2.4.2.1.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.4/com.github.style_catalogue_0.1.4_wot_2.4.2.1.wotmod)
    for World of Tanks 2.4.2.1. Other versions, and what changed in each, are
    on the [releases page](https://github.com/barwis/wot-mod-style-catalogue/releases).
    You can also [build it yourself](#building).
@@ -77,8 +88,11 @@ The Lesta client is not supported.
 3. Start the game.
 
 To remove the mod, delete that file and the folder
-`<game folder>/res_mods/<client version>/gui/gameface/style_catalogue/`
-(see [What the mod reads and writes](#what-the-mod-reads-and-writes)).
+`<game folder>/mods/configs/style_catalogue/`, which is where it keeps your
+favourites and the rest of what it remembers. If you ran 0.1.3 or older,
+there is a leftover `style_catalogue` folder under
+`<game folder>/res_mods/<client version>/gui/gameface/` to delete too (see
+[What the mod reads and writes](#what-the-mod-reads-and-writes)).
 
 After a game update, move the file to the new version's folder. A new client
 version can break the mod; see [Status](#status).
@@ -171,17 +185,21 @@ the Shop tab then lists only the styles sold on the customization screen, and
 says so.
 
 **On disk**, the mod writes one file: `_seen.json`, in the game folder under
-`res_mods/<client version>/gui/gameface/style_catalogue/`. It holds one thing,
-the version that last introduced itself in the garage's message list, so that
-it does so once per version and not once per login. It does not leave your
-computer.
+`mods/configs/style_catalogue/`. It holds three things: the version that last
+introduced itself in the garage's message list, so that it does so once per
+version and not once per login; whether you last had the panel on List or
+Grid, so that it opens the way you left it; and the styles you have starred.
+Nothing else, and it does not leave your computer. It sits under `mods/`
+rather than `res_mods/<client version>/`, where it used to, so that a client
+update does not take your favourites with it; the first run after updating
+the mod carries the old file across by itself.
 
 The mod sends nothing to anyone other than Wargaming's own Store hosts, as
 listed above.
 
 ## Status
 
-Version 0.1.3. Every release is listed in [CHANGELOG.md](CHANGELOG.md).
+Version 0.1.4. Every release is listed in [CHANGELOG.md](CHANGELOG.md).
 What has and has not been checked:
 
 - Run and tested on the EU client 2.4.2.1 as a development install (files in

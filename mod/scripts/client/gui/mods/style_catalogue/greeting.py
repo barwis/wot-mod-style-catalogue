@@ -11,9 +11,10 @@ something is wrong.
 
 Once per version, and not once per login. A mod that greets the player every
 time they walk into the garage is a mod they uninstall. The version that was
-last greeted is kept in `_seen.json`, in the mod's folder under res_mods; when the
-file cannot be read or written the greeting simply does not repeat itself
-within a session, and the worst case is that it shows again next time.
+last greeted is kept in `_seen.json` by `settings.py`, which also holds the
+player's choice of view; when the file cannot be read or written the greeting
+simply does not repeat itself within a session, and the worst case is that it
+shows again next time.
 
 **Nothing here asks for money.** Wargaming's mod rules say that a mod
 containing advertising, or enabling advertising in the game client, is to be
@@ -31,12 +32,9 @@ It also never writes to any chat channel, never appears in battle, and never
 opens a browser.
 """
 
-import json
-import os
-
 import BigWorld
 
-from gui.mods.style_catalogue import VERSION
+from gui.mods.style_catalogue import VERSION, settings
 
 _HOME_URL = 'https://github.com/barwis/wot-mod-style-catalogue'
 # What the link reads as. One word: the full address wrapped across two lines
@@ -47,7 +45,6 @@ _HOME_TEXT = u'github'
 # so is target="_blank". Checked in 2.4.2.1 by pushing all three and clicking
 # each one.
 _HOME_LINK = u'<a href="event:%s">%s</a>' % (_HOME_URL, _HOME_TEXT)
-_STATE_FILE = '_seen.json'
 
 # Set once the greeting has gone out in this session, so that a hot reload or
 # a second trip through the garage does not push it again before the file has
@@ -76,9 +73,7 @@ def forget():
     """Development: greet again on the next trip through the garage."""
     global _said
     _said = False
-    path = _state_path()
-    if path and os.path.isfile(path):
-        os.remove(path)
+    settings.forget()
 
 
 def _message():
@@ -111,38 +106,10 @@ def _push(text):
     pushMessage(text, type=SM_TYPE.Information)
 
 
-def _state_path():
-    """Beside the panel's own data file, which is already the one place the
-    mod writes to."""
-    from gui.mods.style_catalogue import ui_bridge
-    data_dir = ui_bridge._get_data_dir()
-    if data_dir is None:
-        return None
-    return os.path.join(data_dir, _STATE_FILE)
-
-
 def _seen():
     """The version that was last greeted, or None."""
-    path = _state_path()
-    if not path or not os.path.isfile(path):
-        return None
-    try:
-        with open(path, 'rb') as f:
-            return json.loads(f.read().decode('utf-8')).get('greeted')
-    except Exception as e:
-        BigWorld.logInfo('StyleCatalogue', 'Could not read %s: %s' % (_STATE_FILE, e), '')
-        return None
+    return settings.get('greeted')
 
 
 def _remember(version):
-    path = _state_path()
-    if not path:
-        return
-    try:
-        folder = os.path.dirname(path)
-        if not os.path.isdir(folder):
-            os.makedirs(folder)
-        with open(path, 'wb') as f:
-            f.write(json.dumps({'greeted': version}).encode('utf-8'))
-    except Exception as e:
-        BigWorld.logInfo('StyleCatalogue', 'Could not write %s: %s' % (_STATE_FILE, e), '')
+    settings.put('greeted', version)

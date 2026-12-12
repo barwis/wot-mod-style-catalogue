@@ -769,9 +769,127 @@ html, body {
     gap: 8px;
 }
 
-#style-catalogue .view-filters .filter-btn {
+/* The row sets its two ends apart, so the star and the two View buttons go
+   in one box at the right rather than becoming a third end of their own. */
+#style-catalogue .controls-right {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+#style-catalogue .view-filters .filter-btn,
+#style-catalogue .fav-filter .filter-btn {
     padding: 5px 9px;
     min-width: 22px;
+}
+
+/* -- The star -------------------------------------------------------------
+
+   The client's own, in the two tints the garage uses for a benefit a tank
+   has and one it has not: gui/maps/icons/vehicle_hub/benefits/star_gold and
+   star_silver. One shape, two colours, nothing drawn here. Both are written
+   into the page and the class decides which is shown, because swapping an
+   <img> source on a click asks the renderer to fetch a picture mid-gesture
+   and this asks it for nothing.
+
+   Everywhere: hidden unless a rule below names it. */
+#style-catalogue .fav-star {
+    display: none;
+}
+
+#style-catalogue .fav-btn .fav-off,
+#style-catalogue #btn-fav .fav-off,
+#style-catalogue .fav-btn.on .fav-on,
+#style-catalogue #btn-fav.active .fav-on {
+    display: block;
+}
+
+#style-catalogue .fav-btn.on .fav-off,
+#style-catalogue #btn-fav.active .fav-off {
+    display: none;
+}
+
+/* The bottom right corner of the card, the same corner in both views. 24px
+   of hit area around a 17px star: the grid's tiles are 121px wide and a
+   star small enough to look right on one is too small to be sure of. */
+#style-catalogue .fav-btn {
+    position: absolute;
+    right: 6px;
+    bottom: 5px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 4;
+    cursor: pointer;
+}
+
+/* A starred style wears its gold star plainly. An unstarred one wears a
+   faint one, which brightens as the cursor crosses the card and brightens
+   again on the star itself: 174 tiles each shouting a star is a worse panel
+   than one that answers when asked. */
+#style-catalogue .fav-btn .fav-on {
+    opacity: 1;
+}
+
+#style-catalogue .fav-btn .fav-off {
+    opacity: 0.3;
+}
+
+#style-catalogue .style-card:hover .fav-btn .fav-off {
+    opacity: 0.75;
+}
+
+#style-catalogue .fav-btn:hover .fav-off,
+#style-catalogue .fav-btn:hover .fav-on {
+    opacity: 1;
+}
+
+/* The card on its way to the top of its section rides over the ones it
+   passes, rather than under their borders. Everything else about the slide
+   is set on the element frame by frame: see slideFrom() in app.js. */
+#style-catalogue .style-card.moving {
+    z-index: 6;
+}
+
+/* The outline a card leaves in the place it set off from, so that the move
+   says where it came from and not only where it went. It is laid over the
+   panel and shifts nothing; app.js fades it as the card travels. */
+#style-catalogue .card-ghost {
+    position: absolute;
+    border: 1px dashed rgba(252, 210, 139, 0.55);
+    background: rgba(252, 210, 139, 0.06);
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* A style on the Shop tab is not yet yours and carries no star, so its name
+   takes the corner back. */
+#style-catalogue.view-grid .style-card.nofav .style-name {
+    padding-right: 0 !important;
+}
+
+#style-catalogue .style-card.nofav .style-vehicles {
+    padding-right: 0;
+}
+
+/* The star above the list, on a tab where nothing can be starred. */
+#style-catalogue .fav-filter .filter-btn.disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+#style-catalogue .fav-filter .filter-btn.disabled:hover {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.13);
+}
+
+/* Room for it. In the list the vehicles line is the last thing in the card
+   and runs under the star; in the grid it is the name. Both stop short. */
+#style-catalogue .style-vehicles {
+    padding-right: 26px;
 }
 
 /* The two View buttons are drawn here rather than taken from the game.
@@ -926,7 +1044,10 @@ html, body {
 
 #style-catalogue.view-grid .style-name {
     font-size: 13px;
-    padding-right: 0 !important;
+    /* The inline padding-right that keeps a name clear of the icons at the
+       top of a list row is not wanted here, but the star in the corner
+       below is: 24px of it. */
+    padding-right: 24px !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -963,3 +1084,4 @@ html, body {
 #style-catalogue.view-grid .style-price {
     font-size: 11px;
 }
+
