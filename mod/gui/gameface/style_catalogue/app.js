@@ -52,8 +52,10 @@
     // typo. Kept past applyFilters() because re-sorting on a star needs to
     // put them back at the bottom where they belong.
     var fuzzyIds = {};
-    // How long a card takes to slide to its new place.
+    // How long a card takes to slide to its new place, and how long one that
+    // has no place left takes to fade.
     var MOVE_MS = 240;
+    var FADE_MS = 160;
     var cardEls = {};
     var lastStateRaw = null;
     var detail = null;
@@ -347,9 +349,15 @@
         // On sale and not owned: a list of offers for each style.
         var shop = state.shop || {};
         storeStatus = state.store || ['idle', ''];
-        // Every opening of the panel starts on the Owned tab.
+        // Every opening of the panel starts on the Owned tab, with the star
+        // filter off. The tab and the filter are both ways of looking at the
+        // list for a moment; the view, which is a settled preference, is the
+        // only thing an opening inherits from the last one.
         if (state.opened !== undefined && state.opened !== lastOpened) {
-            if (lastOpened !== null) setFilter('owned');
+            if (lastOpened !== null) {
+                setFavOnly(false);
+                setFilter('owned');
+            }
             lastOpened = state.opened;
         }
         for (var j = 0; j < allStyles.length; j++) {
@@ -1121,12 +1129,18 @@
         // than leaving the player somewhere with no way back.
         if (!favBtn) return;
         var shop = name === 'shop';
-        if (shop) favOnly = false;
+        if (shop) setFavOnly(false);
         favBtn.classList[shop ? 'add' : 'remove']('disabled');
-        favBtn.classList[favOnly ? 'add' : 'remove']('active');
         favBtn.setAttribute('data-tip', shop
             ? 'Favourites are styles you own: there are none to show on the Shop tab'
             : favTip());
+    }
+
+    function setFavOnly(on) {
+        favOnly = on;
+        if (!favBtn) return;
+        favBtn.classList[on ? 'add' : 'remove']('active');
+        favBtn.setAttribute('data-tip', favTip());
     }
 
     function favTip() {
@@ -1198,12 +1212,12 @@
     // identity, which is most of what there is to animate.
     function resortAfterStar(id) {
         if (!listEl) return;
-        // The star filter is a special case: an unstarred style has no place
-        // in a list of starred ones, and removing it as it is clicked would
-        // make a mis-click unrecoverable. It stays until the list is next
-        // built, which is the one place in the panel where a star does not
-        // move anything.
-        if (favOnly && !favourites[id]) return;
+        // Under the star filter a style that has just lost its star has no
+        // place in the list at all, so it leaves rather than moves.
+        if (favOnly && !favourites[id]) {
+            removeFromList(id);
+            return;
+        }
 
         var before = cardRects();
         var oldIndex = indexOfStyle(id);
@@ -1233,6 +1247,64 @@
             el.classList.add('moving');
         }
         slideFrom(before, id);
+    }
+
+    // Takes a style out of the list it is no longer in. The card is lifted
+    // out of the flow and faded where it stood rather than simply vanishing,
+    // so that the cards closing the gap have something to close over.
+    function removeFromList(id) {
+        var before = cardRects();
+        var el = cardEls[id];
+        var was = before.rect[id];
+        dropStyle(id);
+        hideTip();
+        if (el && was) fadeAway(el, was);
+        countEl.textContent = countText();
+        if (filteredStyles.length === 0) {
+            render();
+            return;
+        }
+        slideFrom(before, null);
+    }
+
+    function dropStyle(id) {
+        var i;
+        for (i = 0; i < baseStyles.length; i++) {
+            if (baseStyles[i].id === id) { baseStyles.splice(i, 1); break; }
+        }
+        for (i = 0; i < filteredStyles.length; i++) {
+            if (filteredStyles[i].id === id) {
+                if (i < renderedCount) renderedCount -= 1;
+                filteredStyles.splice(i, 1);
+                break;
+            }
+        }
+        var el = cardEls[id];
+        if (el && el.parentNode === listEl) listEl.removeChild(el);
+        delete cardEls[id];
+    }
+
+    function fadeAway(el, was) {
+        if (!panelEl) return;
+        var panel = panelEl.getBoundingClientRect();
+        el.classList.add('leaving');
+        el.style.position = 'absolute';
+        el.style.left = Math.round(was.left - panel.left) + 'px';
+        el.style.top = Math.round(was.top - panel.top) + 'px';
+        el.style.width = Math.round(was.width) + 'px';
+        el.style.height = Math.round(was.height) + 'px';
+        panelEl.appendChild(el);
+        var start = Date.now();
+        function step() {
+            var t = (Date.now() - start) / FADE_MS;
+            if (t >= 1) {
+                if (el.parentNode) el.parentNode.removeChild(el);
+                return;
+            }
+            el.style.opacity = String(1 - t);
+            requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
     }
 
     function styleById(id) {
@@ -1385,9 +1457,7 @@
 
     function onFavClick() {
         if (favBtn.classList.contains('disabled')) return;
-        favOnly = !favOnly;
-        favBtn.classList[favOnly ? 'add' : 'remove']('active');
-        favBtn.setAttribute('data-tip', favTip());
+        setFavOnly(!favOnly);
         if (tipTarget === favBtn) showTip(favBtn);
         applyFilters();
     }

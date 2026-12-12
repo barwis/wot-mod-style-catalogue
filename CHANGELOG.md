@@ -59,10 +59,13 @@ Known:
   usually far enough down the list that it leaves the screen. If it belongs
   past the end of what has been built, it is simply taken out, and arrives in
   its proper place as you scroll on.
-- The one place a star moves nothing is under the star filter above the list.
-  An unstarred style has no place in a list of starred ones, and taking it
-  away as it is clicked would make a mis-click unrecoverable; it stays until
-  the list is next built.
+- Under the star filter, a style that loses its star leaves the list there
+  and then, fading where it stood while the cards below close the gap: a
+  list of starred styles has no place for one that is not.
+- **Each opening of the panel starts plain**, on the Owned tab with the star
+  filter off. The tab and the filter are both ways of looking at the list for
+  a moment. The one thing an opening does inherit is List or Grid, which is a
+  settled preference rather than a passing one.
 - Favourites are kept per game installation, not per account.
 
 ## 0.1.3 - 2026-12-12, for client 2.4.2.1

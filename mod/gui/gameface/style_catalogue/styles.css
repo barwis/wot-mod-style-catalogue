@@ -1085,3 +1085,12 @@ html, body {
     font-size: 11px;
 }
 
+
+/* A card on its way out of a list it no longer belongs to: lifted out of
+   the flow so the cards behind it can close the gap, and faded where it
+   stood. fadeAway() in app.js sets its place and its opacity. */
+#style-catalogue .style-card.leaving {
+    pointer-events: none;
+    z-index: 5;
+    margin: 0;
+}
