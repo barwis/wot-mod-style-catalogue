@@ -21,7 +21,7 @@ _PACKAGE = 'gui.mods.style_catalogue'
 # Dependencies first. `settings` leads: core.start() asks it for the file
 # before anything else runs, so a stale copy of it stops the reload dead.
 _MODULES = ('settings', 'store', 'shop', 'preview', 'heading', 'preview_screen',
-            'styles_data', 'menu_button', 'ui_bridge', 'greeting', 'core')
+            'styles_data', 'menu_button', 'ui_bridge', 'updates', 'greeting', 'core')
 # The garage needs a moment to build the panel before it can be shown.
 _RESTORE_DELAY = 3.0
 

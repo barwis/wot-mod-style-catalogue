@@ -20,6 +20,13 @@ from gui.mods.style_catalogue import settings
 _is_in_lobby = False
 _vehicle_changed_sub = None
 _scale_sub = False
+# Whether the garage was last left for a battle. It tells the two ways back
+# into the garage apart, which is what the greeting hangs on: coming back
+# from a battle is not a login and must not greet again, while arriving with
+# no battle behind it is one -- the client's first garage, or a logout and a
+# fresh sign-in without the client ever closing. Both raise
+# onAccountBecomePlayer, and nothing in the event says which it was.
+_left_for_battle = False
 
 
 def start():
@@ -155,9 +162,16 @@ def _relayout():
 
 def _on_lobby_entered():
     """Player entered the garage/lobby."""
-    global _is_in_lobby
+    global _is_in_lobby, _left_for_battle
     _is_in_lobby = True
-    BigWorld.logInfo('StyleCatalogue', 'Lobby entered, initializing style catalogue.', '')
+    returning = _left_for_battle
+    _left_for_battle = False
+    BigWorld.logInfo('StyleCatalogue', 'Lobby entered (%s), initializing style catalogue.' % (
+        'back from a battle' if returning else 'a new login'), '')
+    if not returning:
+        # A login: greet again, and ask GitHub again. Stale answers from the
+        # account that just signed out are of no use to the one signing in.
+        greeting.new_login()
     _subscribe_vehicle_changed()
     _watch_screen()
     BigWorld.callback(1.0, _deferred_init)
@@ -194,7 +208,8 @@ def _on_store_loaded():
 
 def _on_battle_entered():
     """Player entered a battle - hide the browser."""
-    global _is_in_lobby
+    global _is_in_lobby, _left_for_battle
+    _left_for_battle = True
     _unsubscribe_vehicle_changed()
     preview_screen.stop()
     store.stop()
@@ -205,10 +220,19 @@ def _on_battle_entered():
 
 
 def _on_vehicle_changed():
-    """User selected a different tank in the garage - clear preview and refresh."""
+    """The garage's tank changed, or the one in it did.
+
+    This fires for a different tank being picked and for the same tank
+    changing underneath: CurrentVehicle answers a lock update from the
+    server by refreshing its model and firing this, which is how the
+    garage's own hexagon row hears that the tank has left for a battle or
+    come back from one. The hexagon is repainted at once rather than on the
+    delay the list uses, because it is on screen while the list is not.
+    """
     if _is_in_lobby:
         preview.clear_preview()
         BigWorld.logInfo('StyleCatalogue', 'Vehicle changed, refreshing styles.', '')
+        menu_button.sync()
         BigWorld.callback(0.5, refresh)
 
 

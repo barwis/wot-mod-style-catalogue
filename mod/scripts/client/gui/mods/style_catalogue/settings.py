@@ -3,8 +3,11 @@
 
 One small file holding one flat object. It has three keys so far:
 
-- `greeted`: the version that last pushed the greeting, so the greeting is
-  once per version and not once per login. See `greeting.py`.
+- `greeted`: the version that last pushed the greeting, back when the
+  greeting was once per version. Nothing reads it since 0.1.5, which greets
+  once per login instead; it is left in the file, where it costs nothing, so
+  that a player downgrading to an older build is greeted as they were. See
+  `greeting.py`.
 - `view`: `list` or `grid`, whichever the player last chose, so the panel
   opens the way they left it.
 - `favourites`: the ids of the styles the player has starred.
