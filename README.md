@@ -14,11 +14,16 @@ customization buttons.
 The panel opens on the right. Click a style and the game's own style preview
 screen shows it on your tank, with what the game knows about it beside.
 
-![The Owned tab: the styles that fit the selected tank, the ones made for that very tank first, with the chosen style on the tank and its description beside](docs/screenshot-catalogue-owned.jpg)
+![The Owned tab: the styles that fit the selected tank, the ones made for that very tank first, each row carrying a star in its corner, with the chosen style on the tank and its description beside](docs/screenshot-catalogue-owned.jpg)
 
 The same tank and the same tab, in the grid view:
 
-![The Owned tab in the grid view: four columns of style pictures, each tile carrying the style's name and its badges](docs/screenshot-catalogue-owned-grid.jpg)
+![The Owned tab in the grid view: four columns of style pictures, each tile carrying the style's name, its badges and its star](docs/screenshot-catalogue-owned-grid.jpg)
+
+Star the styles you keep coming back to, and the star above the list narrows
+the panel to those alone:
+
+![The Owned tab with the star filter on: five starred styles, each tile marked with a gold star, and the count reading five of 1470](docs/screenshot-catalogue-owned-favourites.jpg)
 
 ## What it does
 
