@@ -87,6 +87,28 @@ def get_current_vehicle_name():
         return ''
 
 
+def current_vehicle_takes_decals_only():
+    """Whether the tank in the garage accepts nothing but progression decals.
+
+    A handful of vehicles carry the `lockExceptProgression` tag -- the Super
+    Hellcat is one -- and for them the client's own `mayInstall()` refuses
+    every style in the game, however well its nation, class and tier match.
+    The panel is then empty for a reason that has nothing to do with what the
+    player owns, and saying "you own no styles that fit this tank" to someone
+    with 284 of them is simply wrong.
+
+    Asked of the game rather than of the tag, because `Vehicle` already
+    publishes the answer and the client is free to change what feeds it.
+    """
+    if not _HAS_WOT_API:
+        return False
+    try:
+        vehicle = g_currentVehicle.item
+        return bool(vehicle is not None and vehicle.isProgressionDecalsOnly)
+    except Exception:
+        return False
+
+
 def _fetch_styles_from_cache():
     """Every style in the game, from the item descriptors (g_cache), with
     vehicle names, ownership and offers added from the game's Style items."""

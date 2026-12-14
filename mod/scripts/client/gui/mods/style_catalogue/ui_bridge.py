@@ -166,6 +166,9 @@ def _build_state(styles):
             ] for offer in offers[:4]]
     return json.dumps({
         'vehicle': styles_data.get_current_vehicle_name(),
+        # 1 when the tank takes progression decals only, so the page can say
+        # why the list is empty instead of blaming the player's collection.
+        'decals_only': 1 if styles_data.current_vehicle_takes_decals_only() else 0,
         'applied': applied,
         'incompatible': incompatible,
         'specific': specific,

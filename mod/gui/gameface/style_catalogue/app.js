@@ -13,6 +13,9 @@
     // -- State --
     var allStyles = [];
     var dataVehicle = '';
+    // The tank takes progression decals only: no style in the game may go on
+    // it, whatever the player owns. Set from the state's decals_only.
+    var decalsOnly = false;
     var bridgeError = '';
     var modelHooked = false;
     // 'list' or 'grid'. The cards are the same in both; only the layout
@@ -331,6 +334,7 @@
         var vehicle = state.vehicle || '';
         if (vehicle !== dataVehicle) selectedId = null;
         dataVehicle = vehicle;
+        decalsOnly = !!state.decals_only;
         var blocked = {};
         for (var i = 0; i < state.incompatible.length; i++) {
             blocked[state.incompatible[i]] = true;
@@ -625,6 +629,13 @@
 
     function emptyReason() {
         if (allStyles.length === 0) return 'No style data loaded';
+        // Before anything about the collection or the search: on a tank that
+        // takes progression decals only, every list here is empty for the
+        // same reason, and it is not the player's.
+        if (decalsOnly) {
+            return 'This tank takes progression decals only. No style can be '
+                 + 'applied to it.';
+        }
         if (favOnly) {
             if (!hasAnyFavourite()) return 'You have starred no styles yet. Click the star on a style to keep it here.';
             return searchQuery ? 'None of your starred styles match this search'
