@@ -21,6 +21,7 @@
         normal: MENU + 'upscale/btn_enabled.png',
         hover: MENU + 'upscale/btn_enabled_hover.png',
         opened: MENU + 'upscale/btn_enabled_opened.png',
+        disabled: MENU + 'upscale/btn_disabled.png',
         icon: MENU + 'upscale/quickTraining.png'
     };
 
@@ -42,6 +43,7 @@
     var hexEl = null;
     var isHover = false;
     var isOpen = false;
+    var isDisabled = false;
 
     // Wulf scalar properties can arrive as { value: ... } wrappers.
     function unwrap(value) {
@@ -108,6 +110,8 @@
         ic.style.marginLeft = (-icon / 2) + 'px';
         ic.style.marginTop = (-icon / 2) + 'px';
 
+        isDisabled = !!d.disabled;
+        if (isDisabled) isHover = false;
         setOpen(!!d.open);
     }
 
@@ -118,7 +122,8 @@
 
     function paint() {
         var cls = '';
-        if (isOpen) cls = 'is-open';
+        if (isDisabled) cls = 'is-disabled';
+        else if (isOpen) cls = 'is-open';
         else if (isHover) cls = 'is-hover';
         hexEl.className = cls;
     }
@@ -129,6 +134,10 @@
      * tooltip can be put at the pointer the way the game puts its own.
      */
     function onEnter(e) {
+        // The game's hexagons neither light up nor explain themselves while
+        // they are unavailable, so neither does this one: no plate change,
+        // and no onHover, which is what opens the tooltip.
+        if (isDisabled) return;
         isHover = true;
         paint();
         callModel('onHover', {
@@ -138,6 +147,8 @@
         });
     }
 
+    // Leaving is never swallowed, even while unavailable: a tooltip opened
+    // a moment before the hexagon went grey is still Python's to close.
     function onLeave() {
         isHover = false;
         paint();
@@ -145,6 +156,7 @@
     }
 
     function onClick() {
+        if (isDisabled) return;
         onLeave();
         callModel('onClick');
     }
@@ -183,6 +195,7 @@
         bg(byId('bg-normal'), ART.normal);
         bg(byId('bg-hover'), ART.hover);
         bg(byId('bg-opened'), ART.opened);
+        bg(byId('bg-disabled'), ART.disabled);
         bg(byId('hex-icon'), ART.icon);
 
         hexEl.addEventListener('mouseenter', onEnter);

@@ -87,6 +87,30 @@ html, body {
     opacity: 1;
 }
 
+/* Unavailable: the garage's own three hexagons go grey together whenever
+   the selected tank is away in a battle, and the fourth goes with them.
+   The game does this by dropping the enabled plates and drawing
+   btn_disabled.png on top of everything, the glyph included - the plate is
+   a dark hexagon at about 84% alpha, so the glyph shows through it faintly
+   rather than being hidden. z-index 1 is the client's own rule for it
+   (.MenuButton_overlay in mono/hangar/main/main.css). */
+#bg-disabled {
+    z-index: 1;
+}
+
+#hex.is-disabled .hex-bg {
+    opacity: 0;
+}
+
+#hex.is-disabled #bg-disabled {
+    opacity: 1;
+}
+
+/* No hand: there is nothing to click. The game's buttons do the same. */
+#hex.is-disabled {
+    cursor: default;
+}
+
 /* The icon is centred on the hexagon, which is centred on the window. */
 .hex-icon {
     position: absolute;

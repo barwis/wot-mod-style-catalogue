@@ -22,6 +22,10 @@ _window = None
 _model = None
 _payload = '{}'
 _wanted = False
+# Whether the hexagon is currently drawn grey. The page is told through the
+# payload; this is kept so that a click or a hover arriving from a page that
+# has not had the new payload yet can be refused.
+_disabled = False
 
 # The garage lays its row out with `justify-content: center`, so the three
 # buttons are centred rather than anchored to an edge: crew, vehicle and
@@ -193,9 +197,10 @@ def _on_hover(*args):
             over = str(arg.get('over')) in ('1', 'True', 'true')
             x = int(float(arg.get('x') or 0))
             y = int(float(arg.get('y') or 0))
-        if over:
+        if over and not _disabled:
             _tip_later(x, y)
         else:
+            # A grey hexagon says nothing, as the game's grey ones do not.
             _tip_hide()
     except Exception as e:
         _log('hover failed: %s' % e)
@@ -261,6 +266,8 @@ def _tip_hide():
 
 def _on_click(*args):
     """The hexagon was clicked: open or close the catalogue."""
+    if _disabled:
+        return
     try:
         from gui.mods.style_catalogue import ui_bridge
         ui_bridge.toggle()
@@ -360,19 +367,23 @@ def sync():
 
 
 def show(panel_open):
-    """Put the hexagon up, drawn open or closed."""
-    global _wanted, _payload
+    """Put the hexagon up, drawn open, closed or grey."""
+    global _wanted, _payload, _disabled
     _wanted = True
     try:
         from gui.mods.style_catalogue import ui_bridge
         scale = ui_bridge._ui_scale()
         plate = _row()[0]
+        _disabled = _unavailable()
+        if _disabled:
+            _tip_hide()
         payload = {
             'size': int(round(plate)),
             'width': _hex_w(plate),
             'height': _hex_h(plate),
             'scale': scale,
             'open': bool(panel_open),
+            'disabled': _disabled,
         }
         _payload = json.dumps(payload, separators=(',', ':'))
         if _window is None:
@@ -402,6 +413,43 @@ def hide():
             _log('hidden.')
     except Exception as e:
         _log('hide failed: %s' % e)
+
+
+def _unavailable():
+    """True when the tank in the garage is away and cannot be worked on.
+
+    The garage's own three hexagons go grey together for exactly one
+    reason: the client's hangar bundle reads
+    `selectedVehicleStatistics().status` and turns the whole row off when it
+    is `battle` - the tank is out in a battle the player has left. That
+    status is the vehicle's own state, the first half of
+    `Vehicle.getState()`, by way of
+    gui/impl/lobby/hangar/presenters/vehicle_statistics_presenter. The
+    fourth hexagon asks the same question of the same object, so it goes
+    grey with the row rather than by a rule of its own.
+
+    An empty garage counts too: with no tank selected there is nothing for
+    the catalogue to preview a style on.
+    """
+    try:
+        from CurrentVehicle import g_currentVehicle
+        if not g_currentVehicle.isPresent():
+            return True
+        item = g_currentVehicle.item
+        if item is None:
+            return True
+        state = item.getState()
+        # getState answers with (state, level); older clients answered with
+        # the state alone.
+        if isinstance(state, (tuple, list)):
+            state = state[0] if state else None
+        from gui.shared.gui_items.Vehicle import Vehicle
+        return state == Vehicle.VEHICLE_STATE.BATTLE
+    except Exception as e:
+        # Lit is the safer guess: a hexagon that works when it might not
+        # have to is better than one the player cannot use at all.
+        _log('could not read the vehicle state: %s' % e)
+        return False
 
 
 def _row():
