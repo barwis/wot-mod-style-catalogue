@@ -3,7 +3,7 @@
 A garage mod for World of Tanks that lists the styles for the tank you have
 selected in one side panel, and shows any of them on the tank with one click.
 
-[![Download](https://img.shields.io/badge/Download-0.1.4%20for%20WoT%202.4.2.1-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.4/com.github.style_catalogue_0.1.4_wot_2.4.2.1.wotmod)
+[![Download](https://img.shields.io/badge/Download-0.1.5%20for%20WoT%202.4.2.1-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.5/com.github.style_catalogue_0.1.5_wot_2.4.2.1.wotmod)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/barwis)
 
 In the garage, click the open-book hexagon beside the crew, vehicle and
@@ -47,10 +47,11 @@ The same tank and the same tab, in the grid view:
   between sessions and survive a client update.
 - **Search** by name or description. It forgives a typo or two in longer
   words.
-- **One message, once per version.** The first time a new version runs, the
-  garage's message list gets two lines: the mod's name and version, and a link
-  to this page. It asks you for nothing, and it does not come back until the
-  version changes.
+- **One message at login, and it tells you when there is a newer version.**
+  The garage's message list gets two lines: the mod's name and version, and
+  either a link to this page or, when a newer release is out, which version
+  that is and a link to fetch it. It asks you for nothing, it installs
+  nothing, and it is one message a login.
 - **Apply** opens the customization screen with the style already fitted.
   You confirm it there, as usual.
 - **Buy** opens the place that sells the style: the customization screen or
@@ -79,7 +80,7 @@ The Lesta client is not supported.
 ## Install
 
 1. Download the package for your client:
-   [`com.github.style_catalogue_0.1.4_wot_2.4.2.1.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.4/com.github.style_catalogue_0.1.4_wot_2.4.2.1.wotmod)
+   [`com.github.style_catalogue_0.1.5_wot_2.4.2.1.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.5/com.github.style_catalogue_0.1.5_wot_2.4.2.1.wotmod)
    for World of Tanks 2.4.2.1. Other versions, and what changed in each, are
    on the [releases page](https://github.com/barwis/wot-mod-style-catalogue/releases).
    You can also [build it yourself](#building).
@@ -184,22 +185,38 @@ submit it for review first. Without the Store's answer the mod still works:
 the Shop tab then lists only the styles sold on the customization screen, and
 says so.
 
+**From GitHub**, once each time you log in, it asks which release of this
+project is the newest:
+
+- `GET https://api.github.com/repos/barwis/wot-mod-style-catalogue/releases/latest`
+
+It reads one thing out of the answer, the version number, and says in the
+garage's message list whether yours is behind. Nothing about you, your
+account or your machine is sent with the request; GitHub sees that an address
+asked about this repository, as it would if you opened the releases page in a
+browser. There is no token and no second request. The mod never downloads or
+installs anything: fetching the file and copying it in stays your decision.
+If GitHub cannot be reached -- a firewall, no connection, an outage -- the
+check gives up quietly and the message appears without that line. It is in
+one file:
+[`updates.py`](mod/scripts/client/gui/mods/style_catalogue/updates.py).
+
 **On disk**, the mod writes one file: `_seen.json`, in the game folder under
-`mods/configs/style_catalogue/`. It holds three things: the version that last
-introduced itself in the garage's message list, so that it does so once per
-version and not once per login; whether you last had the panel on List or
-Grid, so that it opens the way you left it; and the styles you have starred.
+`mods/configs/style_catalogue/`. It holds whether you last had the panel on
+List or Grid, so that it opens the way you left it, and the styles you have
+starred. (It also still holds `greeted`, the version that last introduced
+itself; nothing reads it since the message became one a login.)
 Nothing else, and it does not leave your computer. It sits under `mods/`
 rather than `res_mods/<client version>/`, where it used to, so that a client
 update does not take your favourites with it; the first run after updating
 the mod carries the old file across by itself.
 
-The mod sends nothing to anyone other than Wargaming's own Store hosts, as
-listed above.
+The mod sends nothing to anyone other than Wargaming's own Store hosts and
+GitHub, as listed above.
 
 ## Status
 
-Version 0.1.4. Every release is listed in [CHANGELOG.md](CHANGELOG.md).
+Version 0.1.5. Every release is listed in [CHANGELOG.md](CHANGELOG.md).
 What has and has not been checked:
 
 - Run and tested on the EU client 2.4.2.1 as a development install (files in

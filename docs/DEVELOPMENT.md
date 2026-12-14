@@ -19,6 +19,9 @@ mod/                                  what ships, laid out as the game's res/ fo
       heading.py                      the tank's heading shown over the preview screen
       menu_button.py                  the hexagon in the garage that opens the panel
       ui_bridge.py                    the panel's window, its view model, the Esc key
+      greeting.py                     the one message in the garage's message list
+      updates.py                      asks GitHub whether a newer release is out (web request)
+      settings.py                     _seen.json: the chosen view, the favourites
   gui/gameface/style_catalogue/
     index.html, styles.css, app.js    the panel
     heading.html, heading.css, heading.js   the heading
@@ -106,7 +109,10 @@ wrong:
 screen with the style fitted. Buy opens that screen, or the product's page in
 the Store (`store.open_product`). The player confirms there.
 
-**The Store.** `store.py` is the only module that makes web requests. It takes
+**The Store.** `store.py` and `updates.py` are the only modules that make web
+requests, and `BigWorld.fetchURL` is the only way either of them does it: it
+returns at once and calls back later, so nothing the mod asks the network can
+hold up the garage. `store.py` takes
 the Store page's address from the client, reads `config.js` there for the
 server's address, signs in with the token the client gives its own Store page
 (`IWebController.getAccessTokenData`), and reads three product lists. `parse()`
@@ -341,15 +347,56 @@ Two ways to measure, both cheap:
   Everything worked. The bug was in the mod. Build the probe before the
   first guess, not after the second.
 
-## The greeting, and what it may not say
+## The greeting, the version check, and what they may not say
 
 `greeting.py` puts one message into the garage's service channel
-(`gui.SystemMessages.pushMessage`) the first time a version runs, and records
-that version through `settings.py`, which owns `_seen.json` under
-`mods/configs/style_catalogue/`. That file is also where the player's choice
-of list or grid is kept, and the styles they have starred, which is why every
-write merges rather than overwrites: the three keys are written at different
-moments by different code.
+(`gui.SystemMessages.pushMessage`) once per login. `settings.py` owns
+`_seen.json` under `mods/configs/style_catalogue/`, which is where the
+player's choice of list or grid is kept and the styles they have starred,
+which is why every write merges rather than overwrites: the keys are written
+at different moments by different code.
+
+**Once per login, not once per version.** Until 0.1.5 the greeting was once
+per version, gated on a `greeted` key in that file. The owner asked for every
+login instead, so that word of a new release is not seen once and missed. What
+holds it to one message is the module-level `_said` in `greeting.py`, which
+lives as long as the client's Python does; coming back to the garage from a
+battle re-enters the lobby and does not clear it. `greeted` is still written
+to the file by nothing and read by nothing -- it is left there so an older
+build downgraded onto still behaves as it did.
+
+**The version check.** `updates.py` asks
+`https://api.github.com/repos/<repo>/releases/latest` and compares `tag_name`
+to `VERSION`. The greeting waits for that answer and then pushes one message,
+rather than pushing a greeting and correcting it a second later; a backstop
+`BigWorld.callback` pushes the message anyway if the fetch never calls back.
+Three things about the endpoint, each of which silently breaks the check:
+
+- **GitHub answers 403 to a request with no `User-Agent` header.** Confirmed
+  from the command line: 200 with one, 403 with none.
+- `/releases/latest` is the newest **full** release and skips prereleases,
+  which is wanted: a prerelease is not something to push at every player.
+- That path does not redirect, and whether `fetchURL` follows a redirect has
+  never been tested here. Keep the URL exact.
+- **`fetchURL` caches, and a revalidated answer arrives as 304 with the body
+  still in it.** In the live client the first call of a session answered 200
+  and every call after it answered 304 with the full 4925-byte release in
+  `body`, parsing to `tag_name=u'v0.1.4'`. The first version of the check
+  treated anything but 200 as a failure, so it worked once per client run and
+  then quietly did nothing; the log said
+  `GitHub did not answer the version question (HTTP 304)` and nothing else
+  was wrong. 200 and 304 are both answers. `Cache-Control: no-cache` was
+  tried and does not stop it.
+
+A tag is a string from the internet and is pasted into the client's markup,
+so `_tag()` admits only `[0-9A-Za-z.-_]`, at most 24 characters, and the
+update line's link is built from the mod's own constant rather than from the
+`html_url` in the answer. The comparison is number by number, so 0.1.10 beats
+0.1.9, and anything unparseable counts as zero and therefore as not newer:
+the mod stays quiet rather than sending a player after something that may not
+exist. Both of those, and the message in all four of its shapes, can be
+checked outside the game by stubbing `BigWorld` -- which is how they were
+checked before the client ever ran them.
 
 It lives under `mods/` rather than `res_mods/<client version>/`, where it was
 until 0.1.4, because that path has the client version in it and a patch

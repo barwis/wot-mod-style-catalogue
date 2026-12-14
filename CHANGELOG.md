@@ -3,6 +3,45 @@
 Every released version, newest first. Each one is built for a named World of
 Tanks client; the client version is in the package's file name.
 
+## 0.1.5 - 2026-12-14, for client 2.4.2.1
+
+Added:
+
+- **It tells you when there is a newer version.** On logging in, the mod asks
+  GitHub which release is the newest and says so in the garage's message
+  list: either where the project lives, as before, or that a newer version is
+  out. The new version's number is a link straight to the releases page, in
+  bright green so that it is the thing you see. It does not download or
+  install anything; fetching the file and copying it in stays your decision.
+  If GitHub cannot be reached the message simply appears without that line,
+  and never an error.
+- The one request the mod makes goes to `api.github.com` and asks for this
+  project's latest release. Nothing about you, your account or your machine
+  is sent with it.
+
+Fixed:
+
+- **A tank that takes progression decals only no longer looks like an empty
+  collection.** A few vehicles -- the Super Hellcat among them -- accept
+  nothing but progression decals, and the game refuses every style in the
+  catalogue on them. The panel used to answer that with "You own no styles
+  that fit this tank", which reads as a fault in your collection when it is
+  nothing of the kind. It now says what is actually true: this tank takes
+  progression decals only, and no style can be applied to it.
+
+Changed:
+
+- **The message in the garage now appears at every login**, instead of once
+  after each new version was installed, so that word of a new release does
+  not go by in a single glance. Coming back from a battle is not a login and
+  stays quiet; signing out and back in is one, and greets you again.
+- **The hexagon goes grey with the garage's own three.** When the tank is
+  away -- out in a battle you have left, or no tank in the garage at all --
+  the game dims its crew, vehicle and customization buttons, and the
+  catalogue's fourth hexagon now dims with them. It stops lighting up under
+  the cursor, stops explaining itself and stops opening the panel, exactly as
+  its three neighbours do. It comes back the moment the tank does.
+
 ## 0.1.4 - 2026-12-12, for client 2.4.2.1
 
 **If you are coming from v0.1.1, this brings three versions at once.** 0.1.2
