@@ -80,6 +80,16 @@
     var scrollEl = null, thumbEl = null, scrollGeom = null;
     var scrollDragging = false, scrollGrip = 0, scrollTarget = 0;
     var SCROLL_PAD = 8, SCROLL_MIN_THUMB = 32;
+
+    /* Design units into the pixels a measured rectangle is given in.
+       Anything worked out from getBoundingClientRect is in the page's
+       pixels, and a constant added to one of those has to be scaled to
+       match, or it shrinks by half on a screen at scale 2. Sizes that
+       only ever meet other design units -- the grid's gaps -- are left
+       alone: they are turned into rem at the end instead. */
+    function px(n) {
+        return Math.round(n * (uiScale || 1));
+    }
     var tipTarget = null;
 
     var panelHeight = 0;
@@ -87,10 +97,20 @@
     // narrower one, and two columns of pictures instead of three. Both
     // numbers come from the game, which knows the breakpoint.
     var panelWidth = 0;
+    // Pixels per rem, as the game worked it out. See applyScale.
+    var panelScale = 0;
     // Until the game says otherwise, the count that goes with BASE_WIDTH.
     var gridCols = 4;
     var gridTile = '';
     var panelPx = 0;
+    // The same width in design units. The stylesheet is written in rem
+    // and the root font size is the interface scale, so one rem is one
+    // pixel at scale 1 and the panel's insides grow with everything
+    // else above it. The grid does its arithmetic in these units: the
+    // numbers below (gaps, the smallest tile worth drawing) then keep
+    // the meaning they were measured with, at any scale.
+    var panelRem = 0;
+    var uiScale = 1;
     var gridStyleEl = null;
     var GRID_GAP = 8;
     // What the right-hand edge gives up, so that the grid ends as far from
@@ -108,22 +128,37 @@
     var SCROLL_MARGIN = 16;
 
     function applyScale() {
-        var scale = 1;
-        if (IS_GAMEFACE) {
+        // The game's number first. It is the one the panel's width and
+        // height were worked out from, so taking it here keeps the box and
+        // what is drawn inside it on the same scale -- and on a screen where
+        // the settings and the renderer disagree about the scale, which is
+        // what put a band of empty screen beside the panel on a 4K monitor,
+        // the game has already settled which of the two to believe.
+        var scale = panelScale;
+        if (!scale && IS_GAMEFACE) {
             try {
                 if (typeof viewEnv !== 'undefined' && viewEnv.getScale) {
                     scale = viewEnv.getScale();
-                    if (!scale || scale <= 0) scale = 1;
                 }
             } catch (e) {}
         }
+        if (!scale || scale <= 0) scale = 1;
         // The game says how wide the panel is and how tall it may be: it
         // has to stay between the lobby's top and bottom bars, and it is
         // narrower on a screen that cannot spare the width.
         var w = panelWidth || Math.round(BASE_WIDTH * scale);
         var h = panelHeight || Math.round(BASE_HEIGHT * scale);
         panelPx = w;
+        uiScale = scale;
+        panelRem = w / scale;
         if (IS_GAMEFACE) try {
+            // One rem is one pixel of the design, scaled. The stylesheet is
+            // written in those units, so the text, the padding and the boxes
+            // all grow together; before this the panel grew and the text in
+            // it stayed 13 pixels tall, which is small on a 4K screen. The
+            // renderer sets this itself, to 1px at scale 1, but it is set
+            // here as well so the panel is right whatever it does.
+            document.documentElement.style.fontSize = scale + 'px';
             var panel = document.getElementById('style-catalogue');
             if (panel) {
                 panel.style.width = w + 'px';
@@ -139,6 +174,60 @@
         } catch (e) {}
         applyGrid();
         updateScrollbarSoon();
+        reportGeometrySoon();
+    }
+
+    /* Diagnostic, 0.1.6: tell the game what the page actually drew.
+
+       The panel is placed against the right edge of the screen by Python,
+       which works its width out from the hangar's breakpoint and the
+       interface scale. On a 4K screen that width and the width this page
+       paints have been seen to disagree, which leaves a gap at the right.
+       Python cannot see into the page, so the page says what it measured
+       and both numbers go into the log side by side. */
+    var geometryTimer = null;
+
+    function reportGeometrySoon() {
+        if (!IS_GAMEFACE) return;
+        if (geometryTimer) clearTimeout(geometryTimer);
+        // After layout has settled, not during it.
+        geometryTimer = setTimeout(reportGeometry, 250);
+    }
+
+    function reportGeometry() {
+        geometryTimer = null;
+        if (!IS_GAMEFACE) return;
+        var info = {};
+        function put(name, read) {
+            try {
+                var v = read();
+                info[name] = (typeof v === 'number') ? Math.round(v * 100) / 100 : v;
+            } catch (e) {
+                info[name] = 'err:' + e;
+            }
+        }
+        put('asked_w', function () { return panelWidth || null; });
+        put('asked_h', function () { return panelHeight || null; });
+        put('viewEnv_scale', function () {
+            return (typeof viewEnv !== 'undefined' && viewEnv.getScale)
+                ? viewEnv.getScale() : null;
+        });
+        put('devicePixelRatio', function () { return window.devicePixelRatio; });
+        put('innerW', function () { return window.innerWidth; });
+        put('innerH', function () { return window.innerHeight; });
+        put('docClientW', function () { return document.documentElement.clientWidth; });
+        put('docClientH', function () { return document.documentElement.clientHeight; });
+        put('panel_rect', function () {
+            var el = document.getElementById('style-catalogue');
+            if (!el) return null;
+            var r = el.getBoundingClientRect();
+            return [Math.round(r.left), Math.round(r.top),
+                    Math.round(r.width), Math.round(r.height)].join(',');
+        });
+        put('root_font_px', function () {
+            return parseFloat(getComputedStyle(document.documentElement).fontSize);
+        });
+        callModel('onGeometry', { info: JSON.stringify(info) });
     }
 
     /* The tiles are sized here rather than in the stylesheet, because the
@@ -157,7 +246,7 @@
         // had a moment ago: that is what put a 255px tile in a 420px panel
         // when the screen changed shape. The panel's own border is the
         // only thing between its width and the list's.
-        var span = (panelPx || BASE_WIDTH) - 2 - 16 - SCROLL_MARGIN;
+        var span = (panelRem || BASE_WIDTH) - 2 - 16 - SCROLL_MARGIN;
         if (span < 120) return;
         var cols = gridCols > 2 ? gridCols : 2;
         var tile = Math.floor((span - (cols - 1) * GRID_GAP) / cols);
@@ -202,14 +291,14 @@
         }
         gridStyleEl.textContent =
             '#style-catalogue.view-grid .style-card{' +
-            'flex-basis:' + tile + 'px;width:' + tile + 'px;' +
-            'min-width:' + tile + 'px;max-width:' + tile + 'px;' +
-            'height:' + high + 'px}' +
+            'flex-basis:' + tile + 'rem;width:' + tile + 'rem;' +
+            'min-width:' + tile + 'rem;max-width:' + tile + 'rem;' +
+            'height:' + high + 'rem}' +
             '#style-catalogue.view-grid .list-section,' +
             '#style-catalogue.view-grid .store-note,' +
             '#style-catalogue.view-grid .empty-state{' +
-            'flex-basis:' + span + 'px;width:' + span + 'px;min-width:' + span + 'px}' +
-            '#style-catalogue.view-grid .styles-list{gap:' + gap + 'px}';
+            'flex-basis:' + span + 'rem;width:' + span + 'rem;min-width:' + span + 'rem}' +
+            '#style-catalogue.view-grid .styles-list{gap:' + gap + 'rem}';
     }
 
     // Wulf scalar properties can arrive as { value: ... } wrappers.
@@ -313,9 +402,11 @@
         if (!state || !state.incompatible) return;
         if ((state.height && state.height !== panelHeight) ||
             (state.width && state.width !== panelWidth) ||
+            (state.scale && state.scale !== panelScale) ||
             (state.columns && state.columns !== gridCols)) {
             if (state.height) panelHeight = state.height;
             if (state.width) panelWidth = state.width;
+            if (state.scale) panelScale = state.scale;
             if (state.columns) gridCols = state.columns;
             gridTile = '';
             applyScale();
@@ -817,18 +908,19 @@
         var r = target.getBoundingClientRect();
         var w = tipEl.offsetWidth, h = tipEl.offsetHeight;
         var left, top;
+        var edge = px(6);
         if (followsPointer(target)) {
-            left = mouseX - panel.left + 14;
-            top = mouseY - panel.top + 20;
-            if (top + h > panel.height - 6) top = mouseY - panel.top - h - 10;
+            left = mouseX - panel.left + px(14);
+            top = mouseY - panel.top + px(20);
+            if (top + h > panel.height - edge) top = mouseY - panel.top - h - px(10);
         } else {
             left = r.left - panel.left + r.width / 2 - w / 2;
-            top = r.bottom - panel.top + 6;
-            if (top + h > panel.height - 6) top = r.top - panel.top - h - 6;
+            top = r.bottom - panel.top + edge;
+            if (top + h > panel.height - edge) top = r.top - panel.top - h - edge;
         }
-        left = Math.max(6, Math.min(left, panel.width - w - 6));
+        left = Math.max(edge, Math.min(left, panel.width - w - edge));
         tipEl.style.left = Math.round(left) + 'px';
-        tipEl.style.top = Math.round(Math.max(6, top)) + 'px';
+        tipEl.style.top = Math.round(Math.max(edge, top)) + 'px';
     }
 
     function hideTip() {
@@ -1016,11 +1108,11 @@
         }
         var panel = panelEl.getBoundingClientRect();
         var r = listEl.getBoundingClientRect();
-        var track = Math.round(r.height) - 2 * SCROLL_PAD;
-        var thumb = Math.max(SCROLL_MIN_THUMB, Math.round(track * view / content));
-        scrollGeom = { top: r.top + SCROLL_PAD, track: track, thumb: thumb, view: view, content: content };
+        var track = Math.round(r.height) - 2 * px(SCROLL_PAD);
+        var thumb = Math.max(px(SCROLL_MIN_THUMB), Math.round(track * view / content));
+        scrollGeom = { top: r.top + px(SCROLL_PAD), track: track, thumb: thumb, view: view, content: content };
         scrollEl.style.display = 'block';
-        scrollEl.style.top = Math.round(r.top - panel.top + SCROLL_PAD) + 'px';
+        scrollEl.style.top = Math.round(r.top - panel.top + px(SCROLL_PAD)) + 'px';
         scrollEl.style.height = track + 'px';
         thumbEl.style.height = thumb + 'px';
         if (!scrollDragging) {

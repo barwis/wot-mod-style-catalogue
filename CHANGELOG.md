@@ -3,6 +3,35 @@
 Every released version, newest first. Each one is built for a named World of
 Tanks client; the client version is in the package's file name.
 
+## 0.1.6 - 2026-12-15, for client 2.4.2.1
+
+Fixed:
+
+- **The hexagon no longer sits on top of screens that are not the garage.**
+  It was showing over the Winter Raid board, Holiday Ops, Story Mode, the
+  vehicle hub, maps training and the legacy hangar. The test was the
+  client's own `HANGAR` flag, which turns out to mark a screen that stands
+  *where* the garage stands rather than a garage: of the 302 states the
+  lobby registers, 21 carry it, and only 14 of those are garages. The test
+  now also asks whether the screen is the garage's own -- the `{root}` state
+  the client generates for it, or a view whose name ends in `hangar` -- which
+  keeps the hexagon on every real garage, Frontline, Ranked, Last Stand,
+  Steel Hunter and Fun Random included.
+- **The panel's text now grows with the panel.** Every size in the
+  stylesheets was a fixed pixel count, so on a screen with the interface
+  scale above 1 the panel grew and the text inside it stayed where it was --
+  small, and smaller the bigger the screen. The stylesheets are now written
+  in rem, like the client's own, and the root font size is the interface
+  scale, so text, padding and boxes grow together.
+- **The panel sat short of the right edge of the screen on a 4K monitor**,
+  with a band of empty screen beside it. The mod worked its width out from
+  the interface scale the settings reported, and the renderer drew the page
+  at a different scale, so the window was flush right and the panel was not
+  flush with the window. The page now measures its own scale and reports it,
+  and that is what the mod lays everything out from. *Reported by a player
+  on a screen the mod has never run on; the arithmetic is verified at scale
+  2, the look is not.*
+
 ## 0.1.5 - 2026-12-14, for client 2.4.2.1
 
 Added:

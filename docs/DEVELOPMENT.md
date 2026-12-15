@@ -234,6 +234,69 @@ window, and a new interface scale all move everything the mod measured
 itself against; see the relayout note under "Where the mod reaches into the
 client".
 
+## Sizes, the interface scale, and rem
+
+Every stylesheet the mod ships is written in `rem`, and one rem is one pixel
+of the design. The renderer sets the page's root font size to the interface
+scale -- it reports `1px` at scale 1 -- and the mod sets it too, from the
+scale carried in the published state, so a page never depends on the
+renderer having got there first.
+
+Write new CSS in `rem`, not `px`. A fixed pixel size does not grow with the
+lobby, and the panel spent five versions with text that stayed 13 pixels
+tall however large the screen got.
+
+Two places still work in pixels, correctly:
+
+* the view's own box (`resizeViewPx`, and the inline width and height on
+  `html`, `body` and the panel), which the mod has already scaled;
+* anything worked out from `getBoundingClientRect`, which is in the page's
+  pixels. A design constant added to one of those -- the scrollbar's
+  padding, the tooltip's margin from the edge -- has to be scaled to match,
+  which is what `px()` in `app.js` is for. Constants that only meet other
+  design units, like the grid's gaps, stay unscaled and are turned into rem
+  at the end.
+
+### Which scale to believe
+
+`ISettingsCore.interfaceScale` is asked first, because something has to
+answer before the page exists, but it is not the last word. On a 4K screen a
+player reported the panel sitting short of the right edge with a band of
+empty screen beside it: the mod had sized the window from the settings and
+the renderer drew the page about a third narrower inside it. The page now
+measures its own scale and reports it through the `onGeometry` command, and
+`_ui_scale` returns that from then on. It is the renderer's own number, so
+it cannot disagree with what the player sees.
+
+The state carries that scale to the page as well, so the box and what is
+drawn inside it are always worked out from the same number.
+
+## The garage, and screens that stand where it stands
+
+The hexagon is shown only on a garage. The client's own `isHangarState` is
+not enough on its own: it tests `state.getFlags() & LobbyStateFlags.HANGAR`
+(128), and that flag marks a screen standing *where* the garage stands. Of
+the 302 states the lobby registers, 21 carry it and only 14 are garages. The
+Winter Raid board (`grinchMode/gameBoard`), Holiday Ops, Story Mode, the
+vehicle hub, maps training and the legacy hangar all carry it too, and the
+hexagon was drawn over every one of them.
+
+What tells them apart is in `menu_button._stands_where_the_row_is`:
+
+* the garage with nothing on top of it is the state the client generates
+  with `{root}` at the end of its id -- `subScope/subLayer/hangar/{root}`,
+  and one each for Frontline, Last Stand, Ranked, Ranked Light and Fun
+  Random. The loadout screens are siblings of it, which is the distinction
+  the 0.1.2 fix turned on;
+* the garages with no `{root}` of their own, Steel Hunter's and the legacy
+  one, have a view key whose name ends in `hangar`. The impostors do not:
+  the Winter Raid board's is `gameBoard`, Holiday Ops' is `holidayOps`,
+  Story Mode's is a number, maps training has none.
+
+To check the list again in a running client, walk
+`getLobbyStateMachine().getRecursiveChildrenStates()` and print each state's
+`getStateID()`, `getFlags()` and `getViewKey()`.
+
 ## Gameface notes
 
 Gameface is not a browser. The gaps are not a matter of the engine being

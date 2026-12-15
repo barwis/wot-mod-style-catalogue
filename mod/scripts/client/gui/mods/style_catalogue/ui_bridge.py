@@ -48,6 +48,9 @@ _parent_size = None
 # bottom bars, so a new resolution, a switch between full screen and window,
 # or a new interface scale leaves it in the wrong place and the wrong size.
 _placed = None
+# Pixels per rem as the page itself measured it, once it has said so; None
+# until then. See _ui_scale.
+_page_scale = None
 
 # How wide the panel is, in rem, by the breakpoints the screen's width
 # reaches, and how many columns of pictures the grid lays out in it. A wide
@@ -182,6 +185,10 @@ def _build_state(styles):
         'height': _panel_layout()[1],
         'width': _panel_width(),
         'columns': _grid_columns(),
+        # Pixels per rem. The page sizes its text and its padding from this,
+        # and the mod sized the box from it, so the two cannot drift apart:
+        # the text grows with the panel on a screen that scales the lobby up.
+        'scale': _ui_scale(),
     }, separators=(',', ':'))
 
 
@@ -271,7 +278,7 @@ def _build_view(layout_id):
             self._initial_payload = payload
             self._initial_detail = detail
             self._initial_catalogue = catalogue
-            super(_StylesModel, self).__init__(properties=3, commands=5)
+            super(_StylesModel, self).__init__(properties=3, commands=6)
 
         def _initialize(self):
             super(_StylesModel, self)._initialize()
@@ -285,6 +292,8 @@ def _build_view(layout_id):
             self.onApply = self._addCommand('onApply')
             self.onView = self._addCommand('onView')
             self.onFavourite = self._addCommand('onFavourite')
+            # Diagnostic, 0.1.6: the page reports what it actually drew.
+            self.onGeometry = self._addCommand('onGeometry')
 
         def setPayload(self, value):
             self._setString(0, value)
@@ -301,6 +310,7 @@ def _build_view(layout_id):
     model.onApply += _on_apply_command
     model.onView += _on_view_command
     model.onFavourite += _on_favourite_command
+    model.onGeometry += _on_geometry_command
     settings = ViewSettings(layoutID=layout_id, flags=ViewFlags.VIEW, model=model)
     return ViewImpl(settings), model
 
@@ -335,6 +345,101 @@ def _on_apply_command(*args):
     BigWorld.logInfo('StyleCatalogue', 'Apply command: args=%r -> %r, button %r' % (args, style_id, which), '')
     from gui.mods.style_catalogue import core
     core.apply_style(style_id, which)
+
+
+def _on_geometry_command(*args):
+    """The page says how big it really drew itself. Diagnostic, 0.1.6.
+
+    The panel is placed by hand against the right edge of the screen, from
+    the width Python works out: the hangar's breakpoint in rem times the
+    interface scale. On a 4K screen that number and the width the page
+    actually paints have been seen to disagree by about a third, which
+    leaves the window flush right and the panel short of it.
+
+    Only the page can say what it drew, so it says it here, and this writes
+    both sides down next to each other. Whichever of the two is the honest
+    one, the log settles it rather than a guess.
+    """
+    global _page_scale
+    info = None
+    try:
+        arg = args[0] if args else None
+        info = arg.get('info') if hasattr(arg, 'get') else arg
+        BigWorld.logInfo('StyleCatalogue', 'Geometry from the page: %s' % info, '')
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Geometry report unreadable: %s' % e, '')
+    _log_geometry('on the page\'s report')
+    if _adopt_page_scale(info):
+        # The page draws at a scale the settings did not predict: everything
+        # the mod sized and placed was measured against the wrong number.
+        BigWorld.callback(0.0, _relayout_everything)
+
+
+def _adopt_page_scale(info):
+    """Take the scale the page measured, if it is sound and it is news.
+
+    Returns True when the number changed and the mod has to lay itself out
+    again. A scale outside these bounds is not believed: a page that has not
+    finished loading can report nonsense, and a nonsense scale would put the
+    panel somewhere it cannot be reached rather than merely misplace it.
+    """
+    global _page_scale
+    try:
+        reported = json.loads(info).get('viewEnv_scale') if info else None
+        if reported is None:
+            return False
+        reported = float(reported)
+        if not (0.25 <= reported <= 8.0):
+            BigWorld.logInfo('StyleCatalogue', 'Page scale %r out of range, ignored.' % (
+                reported,), '')
+            return False
+        # Floats that differ in the last decimal are the same screen.
+        if _page_scale is not None and abs(_page_scale - reported) < 0.001:
+            return False
+        was = _page_scale if _page_scale is not None else _settings_scale()
+        _page_scale = reported
+        if abs(was - reported) < 0.001:
+            return False
+        BigWorld.logInfo('StyleCatalogue', (
+            'The page draws at %s per rem, the settings say %s. Going by the '
+            'page and laying out again.') % (reported, _settings_scale()), '')
+        return True
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Page scale unusable: %s' % e, '')
+        return False
+
+
+def _relayout_everything():
+    """Lay out every window the mod owns, for a scale that has just changed."""
+    try:
+        from gui.mods.style_catalogue import core
+        core._relayout()
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Relayout after scale change failed: %s' % e, '')
+
+
+def _log_geometry(why):
+    """Every number the panel's placement is worked out from. Diagnostic."""
+    try:
+        win = tuple(_window.size) if _window is not None else None
+    except Exception as e:
+        win = 'unreadable (%s)' % e
+    try:
+        parent = _get_parent_window()
+        parent_size = tuple(parent.size) if parent is not None else None
+    except Exception as e:
+        parent_size = 'unreadable (%s)' % e
+    try:
+        BigWorld.logInfo('StyleCatalogue', (
+            'Geometry from Python (%s): screen=%s parent.size=%s cached=%s '
+            'BigWorld.screenSize=%s scale=%s breakpoint=%s/%s panel width=%s '
+            'layout(top,height)=%s window.size=%s'
+        ) % (why, _screen_size(), parent_size, _parent_size,
+             tuple(BigWorld.screenSize()), _ui_scale(),
+             breakpoint_name(), width_breakpoint(), _panel_width(),
+             _panel_layout(), win), '')
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Geometry log failed: %s' % e, '')
 
 
 def _on_view_command(*args):
@@ -622,6 +727,7 @@ def _position_window():
         _window.move(x, y)
         BigWorld.logInfo('StyleCatalogue', 'Positioned at (%d, %d), win size=(%d, %d), parent=(%d, %d)' % (
             x, y, win_w, win_h, parent_w, parent_h), '')
+        _log_geometry('placing the panel')
     except Exception as e:
         BigWorld.logInfo('StyleCatalogue', 'Position error: %s' % str(e), '')
 
@@ -714,7 +820,8 @@ def width_breakpoint():
     return reached[-1][0] if reached else _BREAKPOINTS[0][0]
 
 
-def _ui_scale():
+def _settings_scale():
+    """The interface scale as the settings report it."""
     try:
         from helpers import dependency
         from skeletons.account_helpers.settings_core import ISettingsCore
@@ -722,6 +829,27 @@ def _ui_scale():
         return scale if scale > 0 else 1.0
     except Exception:
         return 1.0
+
+
+def _ui_scale():
+    """Pixels per rem: the number every size and place in the mod is built on.
+
+    The settings are asked first, because something has to answer before the
+    page exists. But the settings are not the last word: the page is drawn by
+    the renderer, and on at least one 4K screen the renderer used a
+    noticeably smaller scale than the settings reported. The mod sized the
+    window from the settings and the page drew about a third narrower inside
+    it, which left a band of empty screen between the panel and the right
+    edge it was supposed to be flush with.
+
+    The page measures its own scale and reports it (`onGeometry`), and from
+    then on that is what is used: it is the renderer's own number, so it
+    cannot disagree with what the player sees. Where the two agree -- every
+    screen this was developed on, all at scale 1.0 -- nothing changes.
+    """
+    if _page_scale is not None:
+        return _page_scale
+    return _settings_scale()
 
 
 def _panel_width():

@@ -22,8 +22,8 @@
 html, body {
     margin: 0;
     padding: 0;
-    width: 64px;
-    height: 72px;
+    width: 64rem;
+    height: 72rem;
     background: transparent;
     overflow: hidden;
 }
@@ -33,16 +33,16 @@ html, body {
    1x1 surface to paint into. */
 #catalogue-button {
     position: relative;
-    width: 64px;
-    height: 72px;
+    width: 64rem;
+    height: 72rem;
 }
 
 #hex {
     position: absolute;
     left: 0;
     top: 0;
-    width: 64px;
-    height: 72px;
+    width: 64rem;
+    height: 72rem;
     overflow: hidden;
     cursor: pointer;
 }
@@ -51,10 +51,10 @@ html, body {
    hexagon in the middle of it lands exactly on the window's edges. */
 .hex-bg {
     position: absolute;
-    left: -28px;
-    top: -24px;
-    width: 120px;
-    height: 120px;
+    left: -28rem;
+    top: -24rem;
+    width: 120rem;
+    height: 120rem;
     background-repeat: no-repeat;
     background-position: center center;
     background-size: 100% 100%;
@@ -116,10 +116,10 @@ html, body {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 64px;
-    height: 64px;
-    margin-left: -32px;
-    margin-top: -32px;
+    width: 64rem;
+    height: 64rem;
+    margin-left: -32rem;
+    margin-top: -32rem;
     background-repeat: no-repeat;
     background-position: center center;
     background-size: contain;

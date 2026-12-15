@@ -4,26 +4,26 @@
 html, body {
     margin: 0;
     padding: 0;
-    width: 560px;
-    height: 1080px;
+    width: 560rem;
+    height: 1080rem;
     background: transparent;
     overflow: hidden;
 }
 
 #style-catalogue {
     position: relative;
-    width: 560px;
-    height: 1080px;
+    width: 560rem;
+    height: 1080rem;
     /* Warm translucent grey, as in the game's own side lists. */
     background: linear-gradient(180deg, rgba(64, 62, 58, 0.93) 0%, rgba(42, 41, 38, 0.95) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1rem solid rgba(255, 255, 255, 0.1);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.35);
+    box-shadow: -4rem 0 24rem rgba(0, 0, 0, 0.35);
     font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
     color: #ece9df;
-    font-size: 14px;
+    font-size: 14rem;
     line-height: 1.4;
     box-sizing: border-box;
 }
@@ -35,8 +35,8 @@ html, body {
 }
 
 #style-catalogue .panel-header {
-    padding: 14px 16px 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 14rem 16rem 12rem;
+    border-bottom: 1rem solid rgba(255, 255, 255, 0.08);
     flex-shrink: 0;
 }
 
@@ -44,28 +44,28 @@ html, body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 10rem;
 }
 
 #style-catalogue h1 {
-    font-size: 18px;
+    font-size: 18rem;
     font-weight: 700;
     color: #f2efe6;
-    letter-spacing: 1px;
+    letter-spacing: 1rem;
     text-transform: uppercase;
     margin: 0;
     padding: 0;
 }
 
 #style-catalogue .btn-close {
-    width: 28px;
-    height: 28px;
+    width: 28rem;
+    height: 28rem;
     background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 1px;
+    border: 1rem solid rgba(255, 255, 255, 0.14);
+    border-radius: 1rem;
     color: #c9c6bc;
-    font-size: 18px;
-    line-height: 26px;
+    font-size: 18rem;
+    line-height: 26rem;
     text-align: center;
     cursor: pointer;
     display: flex;
@@ -82,7 +82,7 @@ html, body {
 #style-catalogue .controls {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 6rem;
 }
 
 #style-catalogue .input-wrap {
@@ -91,22 +91,22 @@ html, body {
 
 #style-catalogue .input-label {
     position: absolute;
-    left: 11px;
-    top: 8px;
+    left: 11rem;
+    top: 8rem;
     color: #8f8c84;
-    font-size: 13px;
+    font-size: 13rem;
     pointer-events: none;
 }
 
 #style-catalogue .search-input {
     width: 100%;
-    padding: 7px 10px;
+    padding: 7rem 10rem;
     background: rgba(0, 0, 0, 0.22);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 1px;
+    border: 1rem solid rgba(255, 255, 255, 0.13);
+    border-radius: 1rem;
     color: #f2efe6;
     font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
-    font-size: 13px;
+    font-size: 13rem;
     outline: none;
 }
 
@@ -116,23 +116,23 @@ html, body {
 
 #style-catalogue .filters {
     display: flex;
-    gap: 4px;
+    gap: 4rem;
     flex-wrap: wrap;
 }
 
 #style-catalogue .filter-btn {
-    padding: 5px 12px;
+    padding: 5rem 12rem;
     background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 1px;
+    border: 1rem solid rgba(255, 255, 255, 0.13);
+    border-radius: 1rem;
     color: #b9b6ad;
     font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
-    font-size: 13px;
+    font-size: 13rem;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 28px;
+    min-height: 28rem;
 }
 
 #style-catalogue .filter-btn:hover {
@@ -154,7 +154,7 @@ html, body {
 #style-catalogue .styles-list {
     flex: 1;
     overflow-y: auto;
-    padding: 10px 16px;
+    padding: 10rem 16rem;
 }
 
 /* The list's scrollbar, as on the game's own lists: a thin track with a
@@ -164,7 +164,7 @@ html, body {
     position: absolute;
     right: 0;
     top: 0;
-    width: 18px;
+    width: 18rem;
     height: 0;
     display: none;
     cursor: pointer;
@@ -173,19 +173,19 @@ html, body {
 
 #style-catalogue .list-scroll-track {
     position: absolute;
-    left: 8px;
+    left: 8rem;
     top: 0;
-    width: 2px;
+    width: 2rem;
     height: 100%;
     background: rgba(255, 255, 255, 0.09);
 }
 
 #style-catalogue .list-scroll-thumb {
     position: absolute;
-    left: 7px;
+    left: 7rem;
     top: 0;
-    width: 4px;
-    height: 32px;
+    width: 4rem;
+    height: 32rem;
     background: rgba(255, 255, 255, 0.34);
 }
 
@@ -197,12 +197,12 @@ html, body {
 #style-catalogue .style-card {
     position: relative;
     background: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-radius: 1px;
-    margin-bottom: 8px;
+    border: 1rem solid rgba(255, 255, 255, 0.13);
+    border-radius: 1rem;
+    margin-bottom: 8rem;
     cursor: pointer;
     overflow: hidden;
-    min-height: 60px;
+    min-height: 60rem;
 }
 
 #style-catalogue .style-card .card-thumb,
@@ -216,22 +216,22 @@ html, body {
 }
 
 #style-catalogue .style-card.applied {
-    border: 1px solid rgba(252, 210, 139, 0.55);
+    border: 1rem solid rgba(252, 210, 139, 0.55);
     overflow: visible;
-    margin-top: 12px;
+    margin-top: 12rem;
 }
 
 #style-catalogue .style-card.selected {
-    border: 1px solid rgba(255, 255, 255, 0.75);
+    border: 1rem solid rgba(255, 255, 255, 0.75);
     background: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 10rem rgba(255, 255, 255, 0.12);
 }
 
 #style-catalogue .card-thumb {
     position: absolute;
     top: 0;
     left: 0;
-    width: 132px;
+    width: 132rem;
     /* As tall as the row; the picture is cropped at the sides, not squashed. */
     height: 100%;
     background-size: cover;
@@ -242,7 +242,7 @@ html, body {
     position: absolute;
     top: 0;
     left: 0;
-    width: 133px;
+    width: 133rem;
     height: 100%;
     background: linear-gradient(90deg, rgba(55, 53, 50, 0) 45%, rgba(55, 53, 50, 1) 100%);
 }
@@ -250,16 +250,16 @@ html, body {
 /* "3D" on the picture's corner. */
 #style-catalogue .thumb-tag {
     position: absolute;
-    top: 5px;
-    left: 5px;
+    top: 5rem;
+    left: 5rem;
     z-index: 2;
-    padding: 1px 5px;
+    padding: 1rem 5rem;
     background: rgba(18, 28, 40, 0.82);
-    border: 1px solid rgba(156, 196, 238, 0.55);
+    border: 1rem solid rgba(156, 196, 238, 0.55);
     color: #b9d8f6;
-    font-size: 11px;
+    font-size: 11rem;
     font-weight: 700;
-    line-height: 14px;
+    line-height: 14rem;
 }
 
 /* Gold edge: a style made for the current tank. */
@@ -267,14 +267,14 @@ html, body {
     position: absolute;
     top: 0;
     left: 0;
-    width: 3px;
+    width: 3rem;
     height: 100%;
     background: #fcd28b;
     z-index: 2;
 }
 
 #style-catalogue .style-card.specific .thumb-tag {
-    left: 8px;
+    left: 8rem;
 }
 
 /* Headings between the styles for this tank and the rest. */
@@ -282,18 +282,18 @@ html, body {
     display: flex;
     flex-direction: row;
     align-items: center;
-    margin: 4px 0 8px 0;
-    padding-bottom: 5px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    margin: 4rem 0 8rem 0;
+    padding-bottom: 5rem;
+    border-bottom: 1rem solid rgba(255, 255, 255, 0.12);
 }
 
 /* The tank's name as the game's vehicle lists write it: the game font,
    regular weight, in its own capitals. */
 #style-catalogue .list-section-title {
     font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
-    font-size: 18px;
+    font-size: 18rem;
     font-weight: 400;
-    line-height: 22px;
+    line-height: 22rem;
     color: #fcd28b;
 }
 
@@ -302,40 +302,40 @@ html, body {
     font-weight: 700;
     color: #aeaba2;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 1rem;
 }
 
 #style-catalogue .list-section-count {
-    margin-left: 8px;
-    font-size: 13px;
-    line-height: 22px;
+    margin-left: 8rem;
+    font-size: 13rem;
+    line-height: 22rem;
     color: #9a978f;
 }
 
 #style-catalogue .card-content {
     position: relative;
     z-index: 1;
-    padding: 8px 12px 8px 142px;
+    padding: 8rem 12rem 8rem 142rem;
 }
 
 #style-catalogue .applied-marker {
     position: absolute;
-    top: -40px;
+    top: -40rem;
     left: 50%;
-    width: 80px;
-    height: 80px;
-    margin-left: -40px;
+    width: 80rem;
+    height: 80rem;
+    margin-left: -40rem;
     pointer-events: none;
     z-index: 3;
 }
 
 #style-catalogue .applied-hit {
     position: absolute;
-    top: -9px;
+    top: -9rem;
     left: 50%;
-    width: 18px;
-    height: 18px;
-    margin-left: -9px;
+    width: 18rem;
+    height: 18rem;
+    margin-left: -9rem;
     z-index: 4;
 }
 
@@ -344,13 +344,13 @@ html, body {
     left: 0;
     top: 0;
     display: none;
-    max-width: 250px;
-    padding: 6px 10px;
+    max-width: 250rem;
+    padding: 6rem 10rem;
     background: rgba(20, 20, 18, 0.97);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 1px;
+    border: 1rem solid rgba(255, 255, 255, 0.25);
+    border-radius: 1rem;
     color: #ece9df;
-    font-size: 12px;
+    font-size: 12rem;
     line-height: 1.35;
     pointer-events: none;
     z-index: 50;
@@ -358,51 +358,51 @@ html, body {
 
 #style-catalogue .card-icons {
     position: absolute;
-    top: 6px;
-    right: 8px;
+    top: 6rem;
+    right: 8rem;
     display: flex;
-    gap: 4px;
+    gap: 4rem;
     align-items: center;
     z-index: 2;
 }
 
 #style-catalogue .icon-warning {
-    width: 21px;
-    height: 18px;
+    width: 21rem;
+    height: 18rem;
 }
 
 #style-catalogue .owned-count {
     display: flex;
     align-items: center;
-    gap: 3px;
-    font-size: 11px;
+    gap: 3rem;
+    font-size: 11rem;
     color: #c9c6bc;
     background: rgba(0, 0, 0, 0.3);
-    padding: 1px 6px 1px 4px;
-    border-radius: 1px;
+    padding: 1rem 6rem 1rem 4rem;
+    border-radius: 1rem;
 }
 
 #style-catalogue .icon-garage {
-    width: 20px;
-    height: 16px;
+    width: 20rem;
+    height: 16rem;
 }
 
 #style-catalogue .icon-close {
-    width: 24px;
-    height: 24px;
+    width: 24rem;
+    height: 24rem;
 }
 
 #style-catalogue .icon-editable {
-    width: 16px;
-    height: 16px;
+    width: 16rem;
+    height: 16rem;
 }
 
 #style-catalogue .style-name {
-    font-size: 15px;
+    font-size: 15rem;
     font-weight: 600;
     color: #f2efe6;
-    margin-bottom: 5px;
-    padding-right: 58px;
+    margin-bottom: 5rem;
+    padding-right: 58rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -411,9 +411,9 @@ html, body {
 #style-catalogue .style-meta {
     display: flex;
     align-items: center;
-    gap: 5px;
-    font-size: 11px;
-    margin-bottom: 3px;
+    gap: 5rem;
+    font-size: 11rem;
+    margin-bottom: 3rem;
     flex-wrap: wrap;
 }
 
@@ -422,12 +422,12 @@ html, body {
 }
 
 #style-catalogue .style-badge {
-    padding: 1px 6px;
-    border-radius: 1px;
-    font-size: 10px;
+    padding: 1rem 6rem;
+    border-radius: 1rem;
+    font-size: 10rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.3rem;
 }
 
 #style-catalogue .badge-owned {
@@ -486,17 +486,17 @@ html, body {
 }
 
 #style-catalogue .style-vehicles {
-    font-size: 12px;
+    font-size: 12rem;
     color: #b9b6ad;
-    margin-top: 3px;
+    margin-top: 3rem;
 }
 
 #style-catalogue .style-price {
-    font-size: 12px;
-    margin-top: 4px;
+    font-size: 12rem;
+    margin-top: 4rem;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 6rem;
 }
 
 #style-catalogue .price-gold {
@@ -504,7 +504,7 @@ html, body {
     font-weight: 600;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 4rem;
 }
 
 #style-catalogue .price-credits {
@@ -512,7 +512,7 @@ html, body {
     font-weight: 600;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 4rem;
 }
 
 #style-catalogue .price-bonds {
@@ -523,7 +523,7 @@ html, body {
 }
 
 #style-catalogue .style-price .price-chip {
-    margin-right: 10px;
+    margin-right: 10rem;
 }
 
 #style-catalogue .style-price .price-short {
@@ -535,13 +535,13 @@ html, body {
     color: #8f8c84;
     font-weight: 400;
     text-decoration: line-through;
-    margin-right: 5px;
+    margin-right: 5rem;
 }
 
 #style-catalogue .style-price .price-bundle {
     color: #b9b6ad;
     font-weight: 400;
-    margin-left: 5px;
+    margin-left: 5rem;
 }
 
 /* Nations, classes and tiers a style is limited to. */
@@ -552,17 +552,17 @@ html, body {
 }
 
 #style-catalogue .limits-label {
-    margin-right: 6px;
+    margin-right: 6rem;
 }
 
 #style-catalogue .limit-icon {
     display: flex;
     align-items: center;
-    margin-right: 4px;
+    margin-right: 4rem;
 }
 
 #style-catalogue .limit-sep {
-    margin: 0 6px 0 2px;
+    margin: 0 6rem 0 2rem;
 }
 
 #style-catalogue .limit-tiers {
@@ -571,8 +571,8 @@ html, body {
 
 /* On the Shop tab while the Store's offers are loading, or failed. */
 #style-catalogue .store-note {
-    padding: 8px 16px;
-    font-size: 12px;
+    padding: 8rem 16rem;
+    font-size: 12rem;
     color: #b9b6ad;
 }
 
@@ -584,24 +584,24 @@ html, body {
 #style-catalogue .buy-menu {
     position: absolute;
     /* As wide as its rows need; its right edge is set to the Buy button's. */
-    right: 16px;
-    bottom: 56px;
-    min-width: 96px;
-    max-width: 280px;
+    right: 16rem;
+    bottom: 56rem;
+    min-width: 96rem;
+    max-width: 280rem;
     background: rgba(26, 26, 24, 0.98);
-    border: 1px solid rgba(190, 188, 178, 0.45);
-    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.5);
+    border: 1rem solid rgba(190, 188, 178, 0.45);
+    box-shadow: 0 -4rem 18rem rgba(0, 0, 0, 0.5);
     z-index: 20;
 }
 
 #style-catalogue .buy-row {
     display: flex;
     align-items: center;
-    min-height: 34px;
-    padding: 0 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    min-height: 34rem;
+    padding: 0 12rem;
+    border-bottom: 1rem solid rgba(255, 255, 255, 0.07);
     cursor: pointer;
-    font-size: 13px;
+    font-size: 13rem;
 }
 
 #style-catalogue .buy-row:hover {
@@ -609,8 +609,8 @@ html, body {
 }
 
 #style-catalogue .buy-price {
-    min-width: 58px;
-    margin-right: 14px;
+    min-width: 58rem;
+    margin-right: 14rem;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -618,12 +618,12 @@ html, body {
 }
 
 #style-catalogue .buy-price .icon-currency {
-    margin-left: 4px;
+    margin-left: 4rem;
 }
 
 /* Room for a struck-through price before a discount. */
 #style-catalogue .buy-menu.discounts .buy-price {
-    min-width: 104px;
+    min-width: 104rem;
 }
 
 #style-catalogue .buy-row .price-short {
@@ -634,7 +634,7 @@ html, body {
     color: #8f8c84;
     font-weight: 400;
     text-decoration: line-through;
-    margin-right: 5px;
+    margin-right: 5rem;
 }
 
 #style-catalogue .buy-text {
@@ -645,12 +645,12 @@ html, body {
 }
 
 #style-catalogue .btn-action .icon-currency {
-    margin-left: 5px;
+    margin-left: 5rem;
 }
 
 #style-catalogue .icon-currency {
-    width: 16px;
-    height: 16px;
+    width: 16rem;
+    height: 16rem;
     vertical-align: middle;
     flex-shrink: 0;
 }
@@ -666,14 +666,14 @@ html, body {
 
 #style-catalogue .empty-state {
     text-align: center;
-    padding: 40px 20px;
+    padding: 40rem 20rem;
     color: #9a978f;
-    font-size: 14px;
+    font-size: 14rem;
 }
 
 #style-catalogue .panel-footer {
-    padding: 10px 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 10rem 16rem;
+    border-top: 1rem solid rgba(255, 255, 255, 0.08);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -681,22 +681,22 @@ html, body {
 }
 
 #style-catalogue #style-count {
-    font-size: 12px;
+    font-size: 12rem;
     color: #b9b6ad;
 }
 
 /* Footer buttons, after the game's own pair: a dark outlined button and a
    light filled one for the main action. */
 #style-catalogue .btn-action {
-    padding: 0 18px;
-    min-width: 96px;
-    min-height: 30px;
+    padding: 0 18rem;
+    min-width: 96rem;
+    min-height: 30rem;
     background: rgba(28, 28, 26, 0.75);
-    border: 1px solid rgba(190, 188, 178, 0.45);
-    border-radius: 1px;
+    border: 1rem solid rgba(190, 188, 178, 0.45);
+    border-radius: 1rem;
     color: #e9e6da;
     font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
-    font-size: 15px;
+    font-size: 15rem;
     font-weight: 700;
     cursor: pointer;
     display: flex;
@@ -766,7 +766,7 @@ html, body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 8rem;
 }
 
 /* The row sets its two ends apart, so the star and the two View buttons go
@@ -775,13 +775,13 @@ html, body {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 8px;
+    gap: 8rem;
 }
 
 #style-catalogue .view-filters .filter-btn,
 #style-catalogue .fav-filter .filter-btn {
-    padding: 5px 9px;
-    min-width: 22px;
+    padding: 5rem 9rem;
+    min-width: 22rem;
 }
 
 /* -- The star -------------------------------------------------------------
@@ -815,10 +815,10 @@ html, body {
    star small enough to look right on one is too small to be sure of. */
 #style-catalogue .fav-btn {
     position: absolute;
-    right: 6px;
-    bottom: 5px;
-    width: 24px;
-    height: 24px;
+    right: 6rem;
+    bottom: 5rem;
+    width: 24rem;
+    height: 24rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -859,7 +859,7 @@ html, body {
    panel and shifts nothing; app.js fades it as the card travels. */
 #style-catalogue .card-ghost {
     position: absolute;
-    border: 1px dashed rgba(252, 210, 139, 0.55);
+    border: 1rem dashed rgba(252, 210, 139, 0.55);
     background: rgba(252, 210, 139, 0.06);
     pointer-events: none;
     z-index: 5;
@@ -889,7 +889,7 @@ html, body {
 /* Room for it. In the list the vehicles line is the last thing in the card
    and runs under the star; in the grid it is the name. Both stop short. */
 #style-catalogue .style-vehicles {
-    padding-right: 26px;
+    padding-right: 26rem;
 }
 
 /* The two View buttons are drawn here rather than taken from the game.
@@ -902,8 +902,8 @@ html, body {
    moved to the front of its hover explanation, so nothing is lost by it. */
 #style-catalogue .view-ico {
     display: flex;
-    width: 14px;
-    height: 14px;
+    width: 14rem;
+    height: 14rem;
 }
 
 #style-catalogue .view-ico i {
@@ -922,8 +922,8 @@ html, body {
 }
 
 #style-catalogue .ico-list i {
-    width: 14px;
-    height: 2px;
+    width: 14rem;
+    height: 2rem;
 }
 
 /* Four squares. The grid itself is three columns or four by the width of
@@ -936,8 +936,8 @@ html, body {
 }
 
 #style-catalogue .ico-grid i {
-    width: 6px;
-    height: 6px;
+    width: 6rem;
+    height: 6rem;
 }
 
 /* ------------------------------------------------------------------
@@ -965,7 +965,7 @@ html, body {
     flex-direction: row;
     flex-wrap: wrap;
     align-content: flex-start;
-    gap: 8px;
+    gap: 8rem;
     padding-right: 0;
 }
 
@@ -997,7 +997,7 @@ html, body {
 }
 
 #style-catalogue.view-grid .list-section {
-    margin: 4px 0 0 0;
+    margin: 4rem 0 0 0;
 }
 
 /* The applied style is spaced out in the list; in a grid that would knock
@@ -1039,15 +1039,15 @@ html, body {
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 6px 8px;
+    padding: 6rem 8rem;
 }
 
 #style-catalogue.view-grid .style-name {
-    font-size: 13px;
+    font-size: 13rem;
     /* The inline padding-right that keeps a name clear of the icons at the
        top of a list row is not wanted here, but the star in the corner
        below is: 24px of it. */
-    padding-right: 24px !important;
+    padding-right: 24rem !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1082,7 +1082,7 @@ html, body {
 /* The price stays put. Comparing prices across the tab at a glance is the
    whole reason the Shop tab is open, and hover shows one at a time. */
 #style-catalogue.view-grid .style-price {
-    font-size: 11px;
+    font-size: 11rem;
 }
 
 

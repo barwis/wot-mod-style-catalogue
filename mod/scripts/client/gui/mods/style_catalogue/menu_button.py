@@ -303,12 +303,101 @@ def _in_hangar():
     if machine is None:
         # Without the state machine, fall back on showing it: a hexagon in
         # the wrong place is a smaller fault than no hexagon at all.
+        _log_state(None, True, 'no state machine')
         return True
     try:
         from gui.lobby_state_machine.states import isHangarState
-        return bool(isHangarState(machine.visibleState))
-    except Exception:
+        state = machine.visibleState
+        answer = bool(isHangarState(state)) and _stands_where_the_row_is(state)
+        _log_state(state, answer, 'hangar flag and the garage\'s own screen')
+        return answer
+    except Exception as e:
+        _log_state(None, True, 'the screen could not be read: %s' % e)
         return True
+
+
+def _stands_where_the_row_is(state):
+    """Whether this screen is a garage, and not merely in the garage's place.
+
+    The client's HANGAR flag is broader than it looks. Asked of every state
+    the lobby registers, 21 of 302 carry it, and only some of them are
+    garages: the flag marks a screen that stands where the garage stands,
+    which the Winter Raid board, Holiday Ops, Story Mode, the vehicle hub,
+    maps training and the legacy hangar all do. The hexagon was drawn over
+    every one of them, because the flag alone was the whole test.
+
+    Two marks tell a garage from a screen that merely replaced it:
+
+    * `{root}` ends the id of the state the client generates for the garage
+      with nothing on top of it -- the normal one is
+      `subScope/subLayer/hangar/{root}`, and Frontline, Last Stand, Ranked
+      and Fun Random each have their own. The loadout screens are siblings
+      of it, not it, which is what the 0.1.2 fix turned on.
+    * a view key whose name ends in `hangar` covers the garages that have no
+      `{root}` of their own, Steel Hunter's and the legacy one.
+
+    The screens that were wrongly showing the hexagon have neither: the
+    Winter Raid board's view key is `gameBoard`, Holiday Ops' is
+    `holidayOps`, Story Mode's is a number, and maps training has none.
+    """
+    try:
+        state_id = state.getStateID() or ''
+    except Exception:
+        state_id = ''
+    if state_id.endswith('/{root}'):
+        return True
+    try:
+        key = state.getViewKey()
+        name = (getattr(key, 'name', None) or '')
+        return str(name).lower().endswith('hangar')
+    except Exception:
+        # Unreadable: keep the hexagon rather than lose it on a garage.
+        return True
+
+
+# What the last call to _in_hangar saw, so that a screen the player stays on
+# is written down once instead of on every route change.
+_last_state_log = None
+
+
+def _log_state(state, answer, why):
+    """Write down which screen the lobby says is in front. Diagnostic, 0.1.6.
+
+    The hexagon is shown on the strength of one flag: the client's own
+    `isHangarState`, which is `state.getFlags() & LobbyStateFlags.HANGAR`.
+    That flag was enough to tell the garage from the loadout screens, but
+    the hexagon has been seen staying up over an event's own screen (Winter
+    Raid), so something else carries the flag too -- or the question throws
+    and the fallback shows it anyway. Either way the state's own name is
+    what settles it, and only the running client knows it.
+    """
+    global _last_state_log
+    try:
+        ident = None
+        for attr in ('getStateID', 'getID', 'getName', 'getViewKey'):
+            getter = getattr(state, attr, None)
+            if callable(getter):
+                try:
+                    ident = '%s=%r' % (attr, getter())
+                    break
+                except Exception:
+                    continue
+        if ident is None:
+            ident = repr(state)
+        flags = None
+        getFlags = getattr(state, 'getFlags', None)
+        if callable(getFlags):
+            try:
+                flags = getFlags()
+            except Exception as e:
+                flags = 'unreadable (%s)' % e
+        line = 'screen is %s (flags=%s) -> %s, by %s' % (
+            ident, flags, 'hexagon shown' if answer else 'hexagon hidden', why)
+        if line != _last_state_log:
+            _last_state_log = line
+            _log(line)
+    except Exception as e:
+        _log('state log failed: %s' % e)
 
 
 def subscribe():

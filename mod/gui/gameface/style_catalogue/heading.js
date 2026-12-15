@@ -35,6 +35,16 @@
 
     function resize(w, h) {
         var root = byId('tank-heading');
+        // One rem is one pixel of the design, scaled, the same as the
+        // panel: this page's stylesheet is written in rem so that its text
+        // grows with its box instead of staying 13 pixels tall on a big
+        // screen. The renderer usually sets this; it is set here too so the
+        // page does not depend on that.
+        try {
+            var s = (typeof viewEnv !== 'undefined' && viewEnv.getScale)
+                ? viewEnv.getScale() : 0;
+            document.documentElement.style.fontSize = ((s > 0 ? s : 1)) + 'px';
+        } catch (e) {}
         root.style.width = w + 'px';
         root.style.height = h + 'px';
         document.documentElement.style.width = w + 'px';

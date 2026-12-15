@@ -4,8 +4,8 @@
 html, body {
     margin: 0;
     padding: 0;
-    width: 760px;
-    height: 100px;
+    width: 760rem;
+    height: 100rem;
     background: transparent;
     overflow: hidden;
 }
@@ -14,8 +14,8 @@ html, body {
    VehicleInfoWidget), so the two headings look the same. */
 #tank-heading {
     position: relative;
-    width: 760px;
-    height: 100px;
+    width: 760rem;
+    height: 100rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -35,34 +35,34 @@ html, body {
 
 #tank-heading .heading-tier,
 #tank-heading .heading-name {
-    font-size: 32px;
+    font-size: 32rem;
     font-weight: 500;
-    line-height: 42px;
-    letter-spacing: 0.64px;
+    line-height: 42rem;
+    letter-spacing: 0.64rem;
     white-space: nowrap;
     color: rgba(238, 237, 233, 0.9);
-    text-shadow: 0 0 15px rgba(23, 23, 23, 0.4), 0 0 5px rgba(23, 23, 23, 0.4), 0 2px 0 rgba(0, 0, 0, 0.3);
+    text-shadow: 0 0 15rem rgba(23, 23, 23, 0.4), 0 0 5rem rgba(23, 23, 23, 0.4), 0 2rem 0 rgba(0, 0, 0, 0.3);
 }
 
 #tank-heading .heading-class {
-    width: 44px;
-    height: 64px;
+    width: 44rem;
+    height: 64rem;
     background-size: 100% 100%;
     background-repeat: no-repeat;
     background-position: center;
 }
 
 #tank-heading .heading-class.elite {
-    width: 64px;
+    width: 64rem;
 }
 
 #tank-heading .heading-role {
     position: absolute;
     left: 100%;
-    top: 13px;
-    margin-left: 6px;
-    width: 24px;
-    height: 24px;
+    top: 13rem;
+    margin-left: 6rem;
+    width: 24rem;
+    height: 24rem;
     background-size: 100% 100%;
     background-repeat: no-repeat;
     background-position: center;
@@ -72,16 +72,16 @@ html, body {
 #tank-heading .heading-tip {
     position: absolute;
     left: 0;
-    top: 62px;
+    top: 62rem;
     display: none;
-    padding: 5px 10px;
+    padding: 5rem 10rem;
     background: rgba(20, 20, 18, 0.97);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1rem solid rgba(255, 255, 255, 0.25);
     color: #ece9df;
     font-family: 'Warhelios', 'Segoe UI', Arial, sans-serif;
     letter-spacing: 0;
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 12rem;
+    line-height: 16rem;
     white-space: nowrap;
     z-index: 5;
 }
@@ -91,23 +91,23 @@ html, body {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    margin-top: -6px;
+    margin-top: -6rem;
 }
 
 #tank-heading .heading-xp {
-    font-size: 24px;
+    font-size: 24rem;
     font-weight: 500;
-    line-height: 31px;
-    letter-spacing: 0.48px;
+    line-height: 31rem;
+    letter-spacing: 0.48rem;
     white-space: nowrap;
     color: rgba(238, 237, 233, 0.9);
-    text-shadow: 0 0 15px rgba(23, 23, 23, 0.4), 0 0 5px rgba(23, 23, 23, 0.4), 0 2px 0 rgba(0, 0, 0, 0.3);
+    text-shadow: 0 0 15rem rgba(23, 23, 23, 0.4), 0 0 5rem rgba(23, 23, 23, 0.4), 0 2rem 0 rgba(0, 0, 0, 0.3);
 }
 
 #tank-heading .heading-xp-icon {
-    width: 16px;
-    height: 16px;
-    margin-left: 2px;
+    width: 16rem;
+    height: 16rem;
+    margin-left: 2rem;
     background-size: 100% 100%;
     background-repeat: no-repeat;
     background-position: center;
@@ -116,33 +116,33 @@ html, body {
 /* Screens under 2560x1440: the garage uses its smaller set there. */
 #tank-heading.compact .heading-tier,
 #tank-heading.compact .heading-name {
-    font-size: 24px;
-    line-height: 31px;
-    letter-spacing: 0.48px;
+    font-size: 24rem;
+    line-height: 31rem;
+    letter-spacing: 0.48rem;
 }
 
 #tank-heading.compact .heading-class {
-    width: 32px;
-    height: 48px;
+    width: 32rem;
+    height: 48rem;
 }
 
 #tank-heading.compact .heading-class.elite {
-    width: 48px;
+    width: 48rem;
 }
 
 #tank-heading.compact .heading-role {
-    top: 9px;
-    margin-left: 4px;
-    width: 16px;
-    height: 16px;
+    top: 9rem;
+    margin-left: 4rem;
+    width: 16rem;
+    height: 16rem;
 }
 
 #tank-heading.compact .heading-xp-row {
-    margin-top: -3px;
+    margin-top: -3rem;
 }
 
 #tank-heading.compact .heading-xp {
-    font-size: 20px;
-    line-height: 26px;
-    letter-spacing: 0.4px;
+    font-size: 20rem;
+    line-height: 26rem;
+    letter-spacing: 0.4rem;
 }
