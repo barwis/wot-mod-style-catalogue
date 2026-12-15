@@ -183,6 +183,41 @@ after that. The mod does not log or store the token, sends it nowhere else,
 and never calls anything that buys. All of this is in one file:
 [`store.py`](mod/scripts/client/gui/mods/style_catalogue/store.py).
 
+### The Store token
+
+For anyone reviewing the mod, the short version, with line numbers in
+[`store.py`](mod/scripts/client/gui/mods/style_catalogue/store.py):
+
+**Which token.** The client's own web access token, from
+`IWebController.getAccessTokenData()` (line 220) -- the same credential the
+client gives its built-in Store page. The mod asks for it through the client's
+public interface and nothing else.
+
+**Which server gets it.** The game's own in-game Store API. On EU that is
+`https://ingameshop.worldoftanks.eu`; each realm has its own. The mod resolves
+it exactly as the Store page does, by reading `API_URL` from
+`<getShopURL()>/config.js` (line 246). It is never sent to a third party: this
+project has no server of its own.
+
+**What it is used for.** Three read-only requests, after `POST /auth/login`
+(line 283): `GET /api/products/styles_2d`, `/styles_3d` and
+`/customization4bons` (line 322). The mod reads title, price, discount, bundle
+contents and expiry so the catalogue can show a style's price beside it. That
+is the whole purpose.
+
+**It never buys.** No purchase, cart, checkout or order endpoint is called
+anywhere in the mod. `BigWorld.fetchURL` appears four times in the entire
+codebase -- lines 254, 283 and 322 here, plus one unauthenticated GitHub
+version check in `updates.py` -- which `grep -rn fetchURL mod/` confirms in one
+command. Buy calls the client's own `showIngameShop()` (line 98), which opens
+the built-in Store on that product's page; the player confirms the purchase
+there, in the game's UI. The mod cannot spend anyone's gold, credits or bonds.
+
+**It is never stored.** The token is held in one instance attribute for the
+duration of a request chain and discarded with it. It is not written to disk,
+not put in the mod's settings file, and never logged -- the logging prints
+status and error text only (line 43), never the header.
+
 These Store requests are **not a documented, public interface**. Wargaming has
 not reviewed or approved this mod. Whether a mod may read the Store's lists
 this way is a question for Wargaming; if you publish a build of this mod,
