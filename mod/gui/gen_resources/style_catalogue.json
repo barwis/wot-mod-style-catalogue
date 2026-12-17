@@ -25,5 +25,14 @@
       "entrance": "style_catalogue_button",
       "impl": "gameface"
     }
+  },
+  {
+    "path": "coui://gui/gameface/style_catalogue/row_button.html",
+    "type": "Layout",
+    "id": "R.mods.style_catalogue.views.row_button",
+    "parameters": {
+      "entrance": "style_catalogue_row_button",
+      "impl": "gameface"
+    }
   }
 ]

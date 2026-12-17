@@ -3,7 +3,7 @@
 A garage mod for World of Tanks that lists the styles for the tank you have
 selected in one side panel, and shows any of them on the tank with one click.
 
-[![Download](https://img.shields.io/badge/Download-0.1.6%20for%20WoT%202.4.2.1-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.6/com.github.style_catalogue_0.1.6_wot_2.4.2.1.wotmod)
+[![Download](https://img.shields.io/badge/Download-0.1.7%20for%20WoT%202.4.2.2-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.7/com.github.style_catalogue_0.1.7_wot_2.4.2.2.wotmod)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/barwis)
 
 In the garage, click the open-book hexagon beside the crew, vehicle and
@@ -75,22 +75,35 @@ mod does nothing in battle.
 ## Requirements
 
 - World of Tanks, WG client **2.4.1 or newer** (EU, NA, ASIA). Developed and
-  tested on the EU client 2.4.2.1.
-- No other mods should be needed: since 2.4.1 the client registers a mod's
-  layouts itself, from `gui/gen_resources`. (See [Status](#status) for what
-  has been tested.)
+  tested on the EU client 2.4.2.2.
+- The mod works on its own: since 2.4.1 the client registers a mod's layouts
+  itself, from `gui/gen_resources`. (See [Status](#status) for what has been
+  tested.)
+- **Optional, and recommended:** [OpenWG GameFace](https://gitlab.com/openwg/wot.gameface)
+  (`net.openwg.gameface`, MIT). With it installed, the open-book hexagon sits
+  in the garage's own button row, next to Crew, Vehicle and Customization,
+  and the game places it. Without it the hexagon is drawn as a small window
+  of its own, positioned by measurement, which can sit slightly off at some
+  screen sizes and interface scales. Nothing else changes: the panel and
+  everything in it work the same either way.
+
+  OpenWG GameFace is a third-party mod, not a Wargaming one. It is a single
+  `.wotmod` file that goes in the same `mods/<client version>/` folder; many
+  mods use it, and if you already run one of those, you have it. The release
+  zip on the [releases page](https://github.com/barwis/wot-mod-style-catalogue/releases)
+  ships an unmodified copy alongside the mod so you do not have to hunt for it.
 
 The Lesta client is not supported.
 
 ## Install
 
 1. Download the package for your client:
-   [`com.github.style_catalogue_0.1.6_wot_2.4.2.1.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.6/com.github.style_catalogue_0.1.6_wot_2.4.2.1.wotmod)
-   for World of Tanks 2.4.2.1. Other versions, and what changed in each, are
+   [`com.github.style_catalogue_0.1.7_wot_2.4.2.2.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.7/com.github.style_catalogue_0.1.7_wot_2.4.2.2.wotmod)
+   for World of Tanks 2.4.2.2. Other versions, and what changed in each, are
    on the [releases page](https://github.com/barwis/wot-mod-style-catalogue/releases).
    You can also [build it yourself](#building).
 2. Copy it into `<game folder>/mods/<client version>/`, for example
-   `World_of_Tanks_EU/mods/2.4.2.1/`.
+   `World_of_Tanks_EU/mods/2.4.2.2/`.
 3. Start the game.
 
 To remove the mod, delete that file and the folder
@@ -256,12 +269,15 @@ GitHub, as listed above.
 
 ## Status
 
-Version 0.1.6. Every release is listed in [CHANGELOG.md](CHANGELOG.md).
+Version 0.1.7. Every release is listed in [CHANGELOG.md](CHANGELOG.md).
 What has and has not been checked:
 
-- Run and tested on the EU client 2.4.2.1 as a development install (files in
+- Run and tested on the EU client 2.4.2.2 as a development install (files in
   `res_mods`), at interface scale 1 and at 1280x768, 1920x1080 and 3440x1440,
   which between them cover three of the garage's five layout breakpoints.
+- The hexagon in the garage's button row is new, and has been run only on the
+  EU client 2.4.2.2 at 3440x1440 with interface scale 1. The window fallback
+  it replaces is the older, more widely tested path.
 - The packaged `.wotmod` is built in the format the client expects, but **has
   not been tested in the game yet**.
 - Not yet tested: a client with no other mods installed, the NA and ASIA
@@ -369,3 +385,7 @@ Wargaming's rules for modifications.
 ## Licence
 
 [MIT](LICENSE)
+
+The release zip also contains [OpenWG GameFace](https://gitlab.com/openwg/wot.gameface),
+an unmodified third-party `.wotmod` by Andrii Andruschyshyn, under its own
+[MIT licence](https://gitlab.com/openwg/wot.gameface/-/blob/master/LICENSE).

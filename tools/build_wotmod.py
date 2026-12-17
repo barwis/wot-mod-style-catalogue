@@ -50,7 +50,7 @@ MOD_ID = 'com.github.style_catalogue'
 # views change between versions. Read the client's own from its version.xml:
 # <version> v.2.4.2.1 #1011 </version>. Bump this when the mod is tested on
 # a newer client.
-WOT_VERSION = '2.4.2.1'
+WOT_VERSION = '2.4.2.2'
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOD_DIR = os.path.join(PROJECT_ROOT, 'mod')
@@ -83,6 +83,7 @@ PYTHON_FILES = [
     'scripts/client/gui/mods/style_catalogue/preview_screen.py',
     'scripts/client/gui/mods/style_catalogue/heading.py',
     'scripts/client/gui/mods/style_catalogue/menu_button.py',
+    'scripts/client/gui/mods/style_catalogue/row_button.py',
     'scripts/client/gui/mods/style_catalogue/greeting.py',
     'scripts/client/gui/mods/style_catalogue/settings.py',
     'scripts/client/gui/mods/style_catalogue/updates.py',
@@ -108,6 +109,8 @@ RESOURCE_FILES = [
     'gui/gameface/style_catalogue/button.html',
     'gui/gameface/style_catalogue/button.css',
     'gui/gameface/style_catalogue/button.js',
+    'gui/gameface/style_catalogue/row_button.html',
+    'gui/gameface/style_catalogue/row_button.js',
     'gui/gen_resources/style_catalogue.json',
 ]
 

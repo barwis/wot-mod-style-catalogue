@@ -3,6 +3,32 @@
 Every released version, newest first. Each one is built for a named World of
 Tanks client; the client version is in the package's file name.
 
+## 0.1.7 - 2026-12-17, for client 2.4.2.2
+
+Added:
+
+- **The hexagon can now sit in the garage's own button row**, beside Crew,
+  Vehicle and Customization, instead of floating over the screen beside them.
+  It is a copy of one of the game's own buttons with the open-book icon in
+  it, handed to the row as a child, so the game's stylesheet paints it and
+  the row's own layout places it. Nothing is measured and nothing is guessed,
+  which is what the old placement did and what it kept getting slightly wrong
+  at some screen sizes and interface scales.
+
+  This needs [OpenWG GameFace](https://gitlab.com/openwg/wot.gameface)
+  installed -- a third-party mod, not a Wargaming one, that many mods already
+  use and that the release zip now ships a copy of. Without it the mod falls
+  back to the old floating hexagon and everything else works exactly as
+  before. *Run only on the EU client 2.4.2.2 at 3440x1440 with interface
+  scale 1.*
+
+Changed:
+
+- Built for client **2.4.2.2**. Nothing in the micropatch broke the mod.
+- The README says which Store API receives the game's web access token, which
+  calls are made with it, and that the mod never buys anything and never
+  stores or logs the token.
+
 ## 0.1.6 - 2026-12-15, for client 2.4.2.1
 
 Fixed:

@@ -100,6 +100,11 @@ _TIP_BODY = (u'Browse every style in the game, preview it on this tank, '
 _TIP_DELAY = 0.4
 
 _subscribed = False
+# Whether the hexagon is drawn inside the garage's own row, by row_button.py.
+# When it is, nothing below that measures or places a window is used: the
+# row's flexbox does both. The window is the fallback for a player without
+# OpenWG GameFace installed.
+_in_row = False
 _tip_window = None
 _tip_timer = None
 # Where the window was last put, so a page coordinate can be turned into a
@@ -172,10 +177,27 @@ def create():
         _model = None
 
 
+def destroy_window():
+    """Take the standalone window away, leaving everything else alone."""
+    global _window, _model, _placed
+    _placed = None
+    _tip_hide()
+    _model = None
+    if _window is not None:
+        try:
+            _window.destroy()
+        except Exception as e:
+            _log('destroy error: %s' % e)
+        _window = None
+
+
 def destroy():
-    global _window, _model, _wanted, _placed
+    global _window, _model, _wanted, _placed, _in_row
     _wanted = False
     _placed = None
+    # The patch itself stays on the presenter, so that a reload keeps the
+    # hexagon; this only makes the next sync hand it our new callbacks.
+    _in_row = False
     unsubscribe()
     _tip_hide()
     _model = None
@@ -442,6 +464,7 @@ def sync():
         from gui.mods.style_catalogue import preview_screen
         from gui.mods.style_catalogue import ui_bridge
         subscribe()
+        _use_row()
         in_garage = _in_hangar()
         try:
             in_garage = in_garage and not preview_screen.is_active()
@@ -453,6 +476,27 @@ def sync():
             hide()
     except Exception as e:
         _log('sync failed: %s' % e)
+
+
+def _use_row():
+    """Put the hexagon in the garage's own row when that is possible.
+
+    Asked every sync rather than once: the presenter can only be patched
+    after the client has registered our layout, which is not true on the
+    very first run after an install."""
+    global _in_row
+    if _in_row:
+        return True
+    try:
+        from gui.mods.style_catalogue import row_button
+        _in_row = row_button.install(_on_click, _on_hover)
+        if _in_row:
+            # The window, if one was put up before this became possible.
+            destroy_window()
+    except Exception as e:
+        _log('row button unavailable: %s' % e)
+        _in_row = False
+    return _in_row
 
 
 def show(panel_open):
@@ -475,6 +519,12 @@ def show(panel_open):
             'disabled': _disabled,
         }
         _payload = json.dumps(payload, separators=(',', ':'))
+        if _in_row:
+            # In the row there is nothing to show or place: the button is a
+            # child of the garage's own view and comes and goes with it.
+            from gui.mods.style_catalogue import row_button
+            row_button.set_payload(_payload)
+            return
         if _window is None:
             create()
         if _window is None:
@@ -496,6 +546,8 @@ def hide():
     global _wanted
     _wanted = False
     _tip_hide()
+    if _in_row:
+        return
     try:
         if _window is not None and not _window.isHidden():
             _window.hide(False)
