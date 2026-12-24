@@ -3,7 +3,7 @@
 Every released version, newest first. Each one is built for a named World of
 Tanks client; the client version is in the package's file name.
 
-## 0.1.7 - 2026-12-17, for client 2.4.2.2
+## 0.1.7 - 2026-12-24, for client 2.4.2.2
 
 Added:
 
@@ -21,6 +21,13 @@ Added:
   back to the old floating hexagon and everything else works exactly as
   before. *Run only on the EU client 2.4.2.2 at 3440x1440 with interface
   scale 1.*
+
+  The icon inside the hexagon is asked for only once the button is in the
+  page, and asked for again if it has not been drawn. The address of a
+  picture is resolved when the element is drawn, and an element that is not
+  in the page yet is never drawn, so the first attempt could be dropped and
+  never repeated -- an empty hexagon after logging in or after a battle,
+  where the row is rebuilt while the client is still busy.
 
 Changed:
 

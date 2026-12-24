@@ -70,18 +70,46 @@ function paint() {
     button.style.opacity = off ? '0.45' : '1';
 }
 
+// Our icon in the cloned button's icon box.
+//
+// This runs only once the button is in the document. The renderer resolves an
+// img:// address against the client's resources when it draws the element, and
+// an element that is not in the page yet is never drawn, so an address set on
+// a detached clone can be dropped and never asked for again. That is the
+// hexagon that comes up empty after logging in or after a battle, where the
+// row is rebuilt while the client is still busy.
+//
+// It reports whether the icon is actually there, so the watcher below can ask
+// again on the next change rather than leave an empty hexagon until the row is
+// rebuilt.
 function setIcon() {
-    const box = button.querySelector('[class*="MenuButton_icon_"]');
-    if (!box) return;
+    if (!button || !button.isConnected) return false;
+    let box = button.querySelector('[class*="MenuButton_icon_"]');
+    if (!box) {
+        // Cloned from a button the client had not finished drawing: no icon
+        // box to put ours in, so make one the size of the hexagon.
+        box = button.querySelector(`.${MARK}_icon`);
+        if (!box) {
+            box = document.createElement('div');
+            box.className = `${MARK}_icon`;
+            box.style.cssText =
+                'position:absolute;left:0;top:0;right:0;bottom:0;margin:auto;';
+            button.appendChild(box);
+        }
+    }
     const image = box.tagName === 'IMG' ? box : box.querySelector('img');
     if (image) {
-        image.src = ICON;
-    } else {
+        if (image.getAttribute('src') !== ICON) image.setAttribute('src', ICON);
+        // A decoded image has a size; one the renderer never asked for has not.
+        return image.complete ? image.naturalWidth > 0 : true;
+    }
+    if (box.style.backgroundImage.indexOf(ICON) < 0) {
         box.style.backgroundImage = `url("${ICON}")`;
         box.style.backgroundSize = 'contain';
         box.style.backgroundRepeat = 'no-repeat';
         box.style.backgroundPosition = 'center';
     }
+    return true;
 }
 
 // The gap between two of the game's buttons comes from a `+` rule, which
@@ -112,7 +140,6 @@ function build(row) {
         if (name.includes('__')) button.classList.remove(name);
     }
     button.removeAttribute('data-test-id');
-    setIcon();
     button.addEventListener('mouseenter', (event) => {
         hovered = true;
         paint();
@@ -129,8 +156,32 @@ function build(row) {
         if (!payload.disabled) call('onClick', {});
     });
     row.appendChild(button);
+    // Only now, with the button in the page, is the icon worth setting.
+    armIcon();
     space(row);
     paint();
+}
+
+// Ask for the icon again, a few times, over the first few seconds.
+//
+// The watcher below only runs when something in the page changes, and after a
+// battle the garage can settle into stillness with the icon still unfetched.
+// Each attempt clears the address before setting it, which is what makes the
+// renderer ask for the picture a second time rather than decide it already
+// knows the answer.
+function armIcon() {
+    const mine = button;
+    const waits = [0, 120, 400, 1200, 3000];
+    waits.forEach((wait, attempt) => {
+        setTimeout(() => {
+            if (button !== mine || !mine.isConnected) return;
+            const image = mine.querySelector('img');
+            const drawn = image && image.complete && image.naturalWidth > 0;
+            if (drawn) return;
+            if (image && attempt) image.removeAttribute('src');
+            setIcon();
+        }, wait);
+    });
 }
 
 // The hangar rebuilds this row whenever it re-renders, which takes our
@@ -146,7 +197,13 @@ function watch() {
         if (!button || !row.contains(button)) {
             button = null;
             build(row);
+            return;
         }
+        // The button is there; make sure the icon in it is too. A hexagon
+        // whose icon the renderer never fetched stays empty otherwise.
+        const image = button.querySelector('img');
+        if (!image || !image.complete || image.naturalWidth > 0) setIcon();
+        else armIcon();
     };
     new MutationObserver(check).observe(document.body, { childList: true, subtree: true });
     check();
