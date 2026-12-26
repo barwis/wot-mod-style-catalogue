@@ -157,15 +157,13 @@ def _build_state(styles):
             owned[style['id']] = style['owned_count']
         offers = style.get('offers')
         if style.get('in_shop') and offers:
-            # currency (g, c, b), price, price before a discount, affordable,
-            # battles of a rental, items in a bundle, where (x: the
-            # customization screen, s: the Store)
+            # currency (g, c), price, affordable, battles of a rental. Every
+            # price is the customization screen's, from the game's client.
             shop[style['id']] = [[
-                {'gold': 'g', 'credits': 'c', 'bonds': 'b'}.get(offer['currency'], 'g'),
-                offer['price'], offer.get('full', 0),
+                {'gold': 'g', 'credits': 'c'}.get(offer['currency'], 'g'),
+                offer['price'],
                 1 if offer.get('affordable', True) else 0,
-                offer.get('rent', 0), offer.get('bundle', 0),
-                'x' if offer.get('kind') == 'exterior' else 's',
+                offer.get('rent', 0),
             ] for offer in offers[:4]]
     return json.dumps({
         'vehicle': styles_data.get_current_vehicle_name(),
@@ -178,7 +176,6 @@ def _build_state(styles):
         'rented': rented,
         'owned': owned,
         'shop': shop,
-        'store': _store_status(),
         'opened': _open_count,
         'view': _chosen_view(),
         'favourites': _favourites(),
@@ -190,16 +187,6 @@ def _build_state(styles):
         # the text grows with the panel on a screen that scales the lobby up.
         'scale': _ui_scale(),
     }, separators=(',', ':'))
-
-
-def _store_status():
-    """Whether the Store's offers are in: [status, why not]."""
-    try:
-        from gui.mods.style_catalogue import store
-        status, error = store.status()
-        return [status, error]
-    except Exception as e:
-        return ['error', u'%s' % e]
 
 
 def _publish_catalogue(styles):
@@ -278,7 +265,7 @@ def _build_view(layout_id):
             self._initial_payload = payload
             self._initial_detail = detail
             self._initial_catalogue = catalogue
-            super(_StylesModel, self).__init__(properties=3, commands=6)
+            super(_StylesModel, self).__init__(properties=3, commands=7)
 
         def _initialize(self):
             super(_StylesModel, self)._initialize()
@@ -292,6 +279,8 @@ def _build_view(layout_id):
             self.onApply = self._addCommand('onApply')
             self.onView = self._addCommand('onView')
             self.onFavourite = self._addCommand('onFavourite')
+            # The Shop tab's link into the game's own Store.
+            self.onStore = self._addCommand('onStore')
             # Diagnostic, 0.1.6: the page reports what it actually drew.
             self.onGeometry = self._addCommand('onGeometry')
 
@@ -310,6 +299,7 @@ def _build_view(layout_id):
     model.onApply += _on_apply_command
     model.onView += _on_view_command
     model.onFavourite += _on_favourite_command
+    model.onStore += _on_store_command
     model.onGeometry += _on_geometry_command
     settings = ViewSettings(layoutID=layout_id, flags=ViewFlags.VIEW, model=model)
     return ViewImpl(settings), model
@@ -497,6 +487,22 @@ def _on_close_command(*args):
     set_panel_shown(False)
 
 
+def _on_store_command(*args):
+    """The page's Store button: open the game's own Store on its styles
+    section. The mod reads nothing from the Store and buys nothing."""
+    is_3d = False
+    for arg in args:
+        if isinstance(arg, dict):
+            is_3d = bool(arg.get('is3d'))
+        elif isinstance(arg, bool):
+            is_3d = arg
+    try:
+        from gui.mods.style_catalogue import core
+        core.open_store(is_3d)
+    except Exception as e:
+        BigWorld.logInfo('StyleCatalogue', 'Store command failed: %s' % str(e), '')
+
+
 def _get_parent_window():
     try:
         from helpers import dependency
@@ -643,7 +649,6 @@ def set_panel_shown(shown):
 def _refresh_on_show():
     try:
         from gui.mods.style_catalogue import core
-        core.refresh_store(False)
         core.refresh()
         if _is_panel_shown():
             core.open_default_preview(_current_styles)

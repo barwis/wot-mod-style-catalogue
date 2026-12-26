@@ -343,7 +343,6 @@ def _depot(style, vehicle):
 _CURRENCY_ICONS = {
     'gold': 'library/GoldIcon-2.png',
     'credits': 'library/CreditsIcon-2.png',
-    'bonds': 'library/CrystalIcon-2.png',
 }
 
 
@@ -361,37 +360,11 @@ def _price_rows(style):
 
 
 def _offer_place(listed):
-    """'Price in the bond store', 'Price of a bundle in the Store, until 18 Dec'."""
-    from gui.mods.style_catalogue import shop
-    if listed['kind'] == 'exterior':
-        if listed.get('rent'):
-            return u'Price for %d battles on the customization screen' % listed['rent']
-        return u'Price on the customization screen'
-    place = u'the bond store' if listed['currency'] == 'bonds' else u'the Store'
-    if listed.get('bundle'):
-        text = u'Price of a bundle of %d items in %s' % (listed['bundle'], place)
-    else:
-        text = u'Price in %s' % place
-    if listed.get('full'):
-        text += u' (%s before the discount)' % shop._number(listed['full'])
-    until = _until(listed.get('ends'))
-    if until:
-        text += u', until %s' % until
-    return text
-
-
-def _until(ends):
-    """'18 Dec' for an offer that ends within the next two months."""
-    import time
-    try:
-        left = int(ends or 0) - time.time()
-        if left <= 0 or left > 62 * 86400:
-            return u''
-        when = time.localtime(int(ends))
-        months = (u'Jan', u'Feb', u'Mar', u'Apr', u'May', u'Jun', u'Jul', u'Aug', u'Sep', u'Oct', u'Nov', u'Dec')
-        return u'%d %s' % (when.tm_mday, months[when.tm_mon - 1])
-    except Exception:
-        return u''
+    """'Price on the customization screen'. Every price the mod shows is the
+    game client's own, so there is only the one place to name."""
+    if listed.get('rent'):
+        return u'Price for %d battles on the customization screen' % listed['rent']
+    return u'Price on the customization screen'
 
 
 # -- Description -------------------------------------------------------------
@@ -495,42 +468,30 @@ def _apply_info(style, vehicle):
         return {'can': True, 'label': u'Apply',
                 'reason': u'Open the customization screen with this style fitted to %s. '
                           u'Nothing is saved until you confirm there.' % name}
-    # Not owned: Buy leads to where it is sold, and lists the places when
-    # there are several. The game's own screens do the buying.
+    # Not owned: Buy leads to the customization screen, and lists the
+    # currencies when the style is sold for more than one. The game's own
+    # screens do the buying. Prices in the game's Store are not shown: the
+    # mod does not read them, and the Store button goes there to be read.
     infos = []
     blocked = u''
     for index, listed in enumerate(_buy_offers(style, vehicle)):
         price = shop.offer_text(listed)
-        if listed['kind'] == 'exterior':
-            if not usable:
-                blocked = (u'%s cannot be customised right now' % name) if in_garage else \
-                    u'You have no vehicle in the garage that this style fits'
-                continue
-            reason = u'Open the customization screen with this style picked for %s (%s). ' \
-                     u'Nothing is bought until you confirm there.' % (name, price)
-            text = u'Customization screen'
-            if listed.get('rent'):
-                text += u', for %d battles' % listed['rent']
-        else:
-            place = u'bond store' if listed['currency'] == 'bonds' else u'Store'
-            if listed.get('bundle'):
-                contents = u', '.join(listed.get('contents') or [])
-                reason = u'Open the %s page of the bundle "%s" (%s for %d items%s). ' \
-                         u'Nothing is bought until you confirm there.' % (
-                             place, listed['title'], price, listed['bundle'],
-                             (u': ' + contents) if contents else u'')
-                text = u'Bundle: %s' % listed['title']
-            else:
-                reason = u'Open the %s page of this style (%s). ' \
-                         u'Nothing is bought until you confirm there.' % (place, price)
-                text = u'Bond store' if listed['currency'] == 'bonds' else u'Store'
+        if not usable:
+            blocked = (u'%s cannot be customised right now' % name) if in_garage else \
+                u'You have no vehicle in the garage that this style fits'
+            continue
+        reason = u'Open the customization screen with this style picked for %s (%s). ' \
+                 u'Nothing is bought until you confirm there.' % (name, price)
+        text = u'Customization screen'
+        if listed.get('rent'):
+            text += u', for %d battles' % listed['rent']
         if not listed.get('affordable', True):
             reason += u' You do not have enough for it right now.'
         infos.append({'can': True, 'label': u'Buy', 'currency': listed['currency'],
                       'reason': reason, 'offer': index,
                       # For the list of offers behind the Buy button.
                       'price': shop._number(listed['price']),
-                      'full': shop._number(listed['full']) if listed.get('full') else u'',
+                      'full': u'',
                       'short': not listed.get('affordable', True),
                       'text': text})
     if not infos:
@@ -541,10 +502,12 @@ def _apply_info(style, vehicle):
         spoken_for = _held_elsewhere(style, vehicle)
         if spoken_for:
             return no(spoken_for)
-        return no(u'You do not own this style, and it is not on sale')
+        return no(u'You do not own this style, and the customization screen '
+                  u'does not sell it. The game\'s Store may: open it from the '
+                  u'button below the list.')
     if len(infos) == 1:
         return infos[0]
-    # Sold in several ways (gold, bonds, a bundle): Buy lists them.
+    # Sold for gold and for credits both: Buy lists the two.
     return {'can': True, 'label': u'Buy', 'offers': infos,
             'reason': u'This style is sold in %d ways. Click to see them and pick one. '
                       u'Nothing is bought until you confirm on the game\'s own screen.' % len(infos)}
@@ -553,24 +516,9 @@ def _apply_info(style, vehicle):
 def _buy_offers(style, vehicle):
     """The offers behind the Buy buttons, in button order. The customization
     screen sells another copy to a player whose copies are all on other
-    vehicles; the Store is only offered to a player with none at all."""
+    vehicles."""
     from gui.mods.style_catalogue import shop
-    return shop.buttons(shop.offers(style, with_store=not shop.is_owned(style)))
-
-
-def store_offer(style_id, which):
-    """The Store product behind a Buy button, or None when that button (or
-    Apply) leads to the customization screen."""
-    style = get_style_item(style_id)
-    if style is None:
-        return None
-    vehicle = _pick_vehicle(style)
-    if vehicle is not None and vehicle.isInInventory and _owns(style, vehicle):
-        return None
-    found = _buy_offers(style, vehicle)
-    if 0 <= which < len(found) and found[which]['kind'] == 'store':
-        return found[which]
-    return None
+    return shop.buttons(shop.offers(style))
 
 
 def _held_elsewhere(style, vehicle):

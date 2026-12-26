@@ -1,64 +1,50 @@
 # What the mod reads and sends
 
-A mod that touches the Store should say plainly what it does.
+A mod that shows prices should say plainly where it got them.
 
-**From the game**, it reads the style list, which styles you own, your gold,
-credits and bonds (only to work out whether a price is red), and what the
-customization screen has on sale.
+**From the game**, it reads the style list, which styles you own, your gold
+and credits (only to work out whether a price is red), and what the
+customization screen has on sale, with its prices. All of that comes from the
+game's own client code on your PC. Nothing is asked of any server.
 
-**From the Store server**, it reads three product lists: 2D styles, 3D styles
-and customization for bonds. The game's Store is a web page inside the client,
-and the mod asks that same server for the same lists. To do that it signs in
-the way the page does, using the short-lived token the client gives its own
-Store page. The exact requests, and nothing else:
+**From the Store server, nothing.** The mod makes no request to Wargaming's
+Store, holds no sign-in token, and shows no Store price. The Store button
+hands the client an address and the client opens its own built-in Store on it,
+the same way the game's own buttons do. What a style costs in the Store is
+read in the Store.
 
-- `GET <store page host>/config.js`, to find the Store server address
-- `POST <store server>/auth/login`, with the token
-- `GET <store server>/api/products/styles_2d`, `/styles_3d` and
-  `/customization4bons`
+The only request the mod makes anywhere is the GitHub version check below.
+There is exactly one call to `BigWorld.fetchURL`, the client's own network
+call, in the whole mod, and it is that check, in
+[`updates.py`](../mod/scripts/client/gui/mods/style_catalogue/updates.py). You
+can see for yourself with `grep -rn fetchURL mod/`: the only other hits are
+lines of commentary in the same file.
 
-The lists are kept for 15 minutes. All of this lives in one file,
-[`store.py`](../mod/scripts/client/gui/mods/style_catalogue/store.py).
+## The Store token: removed in 0.1.8
 
-## The Store token
+Up to 0.1.7 the mod signed in to the Store's web interface with the
+short-lived token the client gives its own Store page, and read three product
+lists from it (2D styles, 3D styles and customization for bonds) so it could
+show Store and bond-store prices beside a style. It never bought anything and
+never saved or logged the token.
 
-For anyone reviewing the mod, here is the short version, with line numbers in
-[`store.py`](../mod/scripts/client/gui/mods/style_catalogue/store.py).
+That is gone. The Store's web interface is not a documented, public interface,
+and there is no way to tell a player, for every region, where the client's
+token travels when the mod uses it. So the mod no longer uses it at all:
+[`store.py`](../mod/scripts/client/gui/mods/style_catalogue/store.py) is now
+one short file that builds a Store page address and calls the client's own
+`showIngameShop()`. There is no token, no sign-in, no price lookup and no
+caching left in it.
 
-**Which token.** The client's own web access token, from
-`IWebController.getAccessTokenData()` (line 220). That is the same credential
-the client hands to its built-in Store page. The mod asks for it through the
-client's public interface and nothing else.
+What that costs you: the Shop tab lists the styles the **customization
+screen** sells, which are the only prices the mod can read. A style sold only
+in the game's Store is not listed there, and the mod cannot tell you what it
+costs. The Store button at the top of the Shop tab opens the Store, where its
+own prices are shown.
 
-**Where it goes.** To the game's own in-game Store API. On EU that is
-`https://ingameshop.worldoftanks.eu`, and each region has its own. The mod
-works the address out the same way the Store page does, by reading `API_URL`
-from `<getShopURL()>/config.js` (line 246). It never goes to anyone else. This
-project has no server of its own.
-
-**What it is for.** Three read-only requests after `POST /auth/login` (line
-283): `GET /api/products/styles_2d`, `/styles_3d` and `/customization4bons`
-(line 322). The mod reads the title, price, discount, bundle contents and
-expiry date so it can show a price next to a style. That is all.
-
-**It never buys.** No purchase, cart, checkout or order endpoint is called
-anywhere. `BigWorld.fetchURL` shows up four times in the whole codebase:
-lines 254, 283 and 322 here, plus one GitHub version check in `updates.py`.
-You can check with `grep -rn fetchURL mod/`. Buy just calls the client's own
-`showIngameShop()` (line 98), which opens the built-in Store on that product.
-The player confirms the purchase there. The mod cannot spend anyone's gold,
-credits or bonds.
-
-**It is never saved.** The token is held in one attribute for the length of a
-request and thrown away with it. It is not written to disk, not put in the
-settings file, and never logged. The logging prints status and error text only
-(line 43), never the header.
-
-These Store requests are **not a documented, public interface**, and Wargaming
-has not reviewed or approved this mod. Whether a mod is allowed to read the
-Store's lists this way is up to Wargaming. If you publish a build of this mod,
-submit it for review first. If the Store does not answer, the mod still works:
-the Shop tab then only lists styles from the customization screen, and says so.
+**It still never buys.** Apply and Buy open the customization screen, and the
+Store button opens the Store. The player confirms everything on the game's own
+screens. The mod cannot spend anyone's gold, credits or bonds.
 
 ## The version check
 
@@ -84,4 +70,4 @@ If you ever ran 0.1.3 or older, there is also an old `style_catalogue` folder
 under `<game folder>/res_mods/<client version>/gui/gameface/` left behind,
 which you can delete.
 
-Other than Wargaming's own Store and GitHub, the mod sends nothing anywhere.
+Other than that one GitHub version check, the mod sends nothing anywhere.

@@ -3,6 +3,52 @@
 Every released version, newest first. Each one is built for a named World of
 Tanks client; the client version is in the package's file name.
 
+## 0.1.8 - 2026-12-26, for client 2.4.2.2
+
+Removed:
+
+- **The signed-in Store price lookup is gone.** Up to 0.1.7 the mod signed in
+  to Wargaming's in-game Store web interface with the short-lived access
+  token the client gives its own Store page, and read three product lists
+  from it (2D styles, 3D styles, customization for bonds) so the panel could
+  show Store and bond-store prices, discounts and bundles beside a style. It
+  never bought anything and never saved or logged the token.
+
+  It is removed because that interface is not documented or public and there
+  is no way to tell a player, region by region, where the client's token
+  travels when a mod uses it. `store.py` is now one short file that builds a
+  Store page address and calls the client's own `showIngameShop()`: no token,
+  no sign-in, no request, no cache.
+
+- With it go the Store and bond-store prices, bundle prices and contents,
+  discounts and offer end dates. The Shop tab's note about the Store's offers
+  failing to load is gone too, because there is nothing left to load.
+
+Changed:
+
+- **The Shop tab is now the customization screen's own list.** It shows the
+  styles that screen sells for the tank in the garage and that you do not
+  own, with the prices the game's client gives, in gold and credits. A style
+  sold only in the game's Store is no longer listed there: the mod cannot see
+  its price and does not pretend to.
+
+- **Buy always opens the customization screen**, with the style picked, and a
+  style sold in two currencies still opens a short list to choose from.
+  Nothing is bought until you confirm there.
+
+Added:
+
+- **An "Open the Store" button at the top of the Shop tab.** It opens the
+  game's built-in Store on its styles section -- 3D styles when the selected
+  style is a 3D one, 2D styles otherwise -- so the styles the panel can no
+  longer price are still one click away, with the Store's own prices on the
+  Store's own page. The mod reads nothing from it.
+
+- The README, [docs/PRIVACY.md](docs/PRIVACY.md) and
+  [docs/SHOPPING.md](docs/SHOPPING.md) say all of this, and the mod is down
+  to a single network call in the whole of `mod/`: the GitHub version
+  check.
+
 ## 0.1.7 - 2026-12-24, for client 2.4.2.2
 
 Added:

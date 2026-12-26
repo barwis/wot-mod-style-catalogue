@@ -70,8 +70,6 @@
     var favBtn;
     // The list of offers that Buy opens for a style sold in several ways.
     var buyMenuEl;
-    // Whether the Store's offers are in: [idle|loading|ready|error, why not].
-    var storeStatus = ['idle', ''];
     // Which opening of the panel the last state came from.
     var lastOpened = null;
     var filterBtns;
@@ -443,7 +441,6 @@
         var owned = state.owned || {};
         // On sale and not owned: a list of offers for each style.
         var shop = state.shop || {};
-        storeStatus = state.store || ['idle', ''];
         // Every opening of the panel starts on the Owned tab, with the star
         // filter off. The tab and the filter are both ways of looking at the
         // list for a moment; the view, which is a settled preference, is the
@@ -605,11 +602,11 @@
     }
 
     // -- Filtering --
-    // [currency, price, price before a discount, affordable, rental battles,
-    //  items in a bundle, where: x the customization screen, s the Store]
+    // [currency, price, affordable, rental battles]. Every price is the
+    // customization screen's own, read from the game's client; the mod asks
+    // the game's Store nothing, so no Store price reaches this page.
     function toOffer(o) {
-        return { cur: o[0], price: o[1], full: o[2] || 0, affordable: o[3] !== 0,
-                 rent: o[4] || 0, bundle: o[5] || 0, where: o[6] || 'x' };
+        return { cur: o[0], price: o[1], affordable: o[2] !== 0, rent: o[3] || 0 };
     }
 
     function applyFilters() {
@@ -732,7 +729,7 @@
             return searchQuery ? 'None of your starred styles match this search'
                 : 'None of your starred styles fit this tank on this tab';
         }
-        if (activeFilter === 'shop') return 'Nothing on sale for this tank that you do not already own';
+        if (activeFilter === 'shop') return 'The customization screen sells nothing for this tank that you do not already own';
         return searchQuery ? 'No styles match this search' : 'You own no styles that fit this tank';
     }
 
@@ -770,16 +767,14 @@
     var ICON_GARAGE = icon('customization/storage_icon.png', 20, 16, 'icon-garage');
     var ICON_GOLD = icon('library/GoldIcon-2.png', 16, 16, 'icon-currency');
     var ICON_CREDITS = icon('library/CreditsIcon-2.png', 16, 16, 'icon-currency');
-    var ICON_BONDS = icon('library/CrystalIcon-2.png', 16, 16, 'icon-currency');
     var ICON_LIMIT_SEP = icon('customization/tooltip_separator.png', 3, 21, 'limit-sep');
     var ICON_PREMIUM = icon('library/prem_small_icon.png', 20, 17, 'icon-limit');
     // name, card class, icon
     var CURRENCIES = {
         g: ['gold', 'price-gold', ICON_GOLD],
-        c: ['credits', 'price-credits', ICON_CREDITS],
-        b: ['bonds', 'price-bonds', ICON_BONDS]
+        c: ['credits', 'price-credits', ICON_CREDITS]
     };
-    var CURRENCY_ICONS = { gold: ICON_GOLD, credits: ICON_CREDITS, bonds: ICON_BONDS };
+    var CURRENCY_ICONS = { gold: ICON_GOLD, credits: ICON_CREDITS };
 
     // Prices of a style on sale: one for each place that sells it.
     function priceHtml(offers) {
@@ -790,25 +785,14 @@
             // Red when the player cannot pay it, as the game shows prices.
             html += '<span class="price-chip ' + cur[1] + (o.affordable ? '' : ' price-short') +
                 '" data-tip="' + esc(offerTip(o, cur[0])) + '">' +
-                (o.full ? '<span class="price-full">' + formatPrice(o.full) + '</span>' : '') +
-                formatPrice(o.price) + ' ' + cur[2] +
-                (o.bundle ? '<span class="price-bundle">bundle</span>' : '') + '</span>';
+                formatPrice(o.price) + ' ' + cur[2] + '</span>';
         }
         return html + '</div>';
     }
 
     function offerTip(o, name) {
-        var tip;
-        if (o.where === 'x') {
-            tip = (o.rent ? 'Price for ' + o.rent + ' battles, in ' + name : 'Price in ' + name) +
-                ', on the customization screen';
-        } else {
-            var place = o.cur === 'b' ? 'the bond store' : 'the Store';
-            tip = o.bundle
-                ? 'Price in ' + name + ' of a bundle of ' + o.bundle + ' items with this style, in ' + place
-                : 'Price in ' + name + ', in ' + place;
-            if (o.full) tip += ' (' + formatPrice(o.full) + ' before the discount)';
-        }
+        var tip = (o.rent ? 'Price for ' + o.rent + ' battles, in ' + name : 'Price in ' + name) +
+            ', on the customization screen';
         if (!o.affordable) tip += ' - you do not have enough';
         return tip;
     }
@@ -842,19 +826,18 @@
         return parts.join(ICON_LIMIT_SEP);
     }
 
-    // On the Shop tab: what is known about the Store's offers when they are
-    // not in the list (yet).
+    // On the Shop tab: the list holds what the customization screen sells,
+    // which is every price the mod can read. The game's Store sells styles
+    // of its own, and this is the way to it; the mod asks it nothing and
+    // shows none of its prices.
     function storeNote() {
         if (activeFilter !== 'shop') return '';
-        if (storeStatus[0] === 'loading') {
-            return '<div class="store-note">Loading the Store\'s offers...</div>';
-        }
-        if (storeStatus[0] === 'error') {
-            return '<div class="store-note store-error">The Store\'s offers could not be loaded: ' +
-                esc(storeStatus[1] || 'no answer') +
-                '. Only styles sold on the customization screen are listed. Opening the panel again retries.</div>';
-        }
-        return '';
+        return '<div class="store-note">' +
+            'This list is what the customization screen sells. The game\'s Store sells styles too, ' +
+            'and the mod does not read its prices.' +
+            '<span class="btn-store" data-tip="Open the game\'s own Store on its styles section. ' +
+            'The mod reads nothing from the Store and buys nothing; everything happens on the game\'s own screen.">' +
+            'Open the Store</span></div>';
     }
     var ICON_CLOSE = icon('library/close.png', 24, 24, 'icon-close');
 
@@ -1255,6 +1238,11 @@
     function onListClick(e) {
         var node = e.target;
         while (node && node !== listEl) {
+            if (node.classList && node.classList.contains('btn-store')) {
+                hideTip();
+                openStore();
+                return;
+            }
             if (node.classList && node.classList.contains('fav-btn')) {
                 toggleFavourite(node);
                 return;
@@ -1596,7 +1584,7 @@
         closeBuyMenu();
         var shopTab = activeFilter === 'shop';
         setActionButton(applyBtn, info, '', shopTab ? 'Buy' : 'Apply', shopTab
-            ? 'Click a style first. Buy opens the page where it is sold; nothing is bought until you confirm there.'
+            ? 'Click a style first. Buy opens the customization screen with that style picked; nothing is bought until you confirm there.'
             : 'Click a style first. Apply opens the customization screen with that style fitted; you confirm it there.');
     }
 
@@ -1611,12 +1599,20 @@
     function onApply() {
         var info = applyInfo();
         if (!info || !info.can) return;
-        // Sold in several ways (gold, bonds, a bundle): Buy lists them.
+        // Sold for gold and for credits both: Buy lists the two.
         if (info.offers && info.offers.length > 1) {
             toggleBuyMenu(info.offers);
             return;
         }
         if (IS_GAMEFACE) callModel('onApply', { id: detail.id, offer: info.offer || 0 });
+    }
+
+    // The game's own Store, on the section the selected style belongs to.
+    // Nothing is read from it and nothing is bought: the game opens its
+    // own screen.
+    function openStore() {
+        var style = selectedId !== null ? styleById(selectedId) : null;
+        if (IS_GAMEFACE) callModel('onStore', { is3d: style && style.is_3d ? 1 : 0 });
     }
 
     function buyMenuOpen() {
@@ -1636,18 +1632,13 @@
         var html = '';
         for (var i = 0; i < offers.length; i++) {
             var o = offers[i];
-            var cls = o.currency === 'bonds' ? 'price-bonds' : o.currency === 'credits' ? 'price-credits' : 'price-gold';
+            var cls = o.currency === 'credits' ? 'price-credits' : 'price-gold';
             html += '<div class="buy-row" data-offer="' + (o.offer || 0) + '">' +
                 '<span class="buy-price ' + cls + (o.short ? ' price-short' : '') + '">' +
-                (o.full ? '<span class="price-full">' + esc(o.full) + '</span>' : '') +
                 esc(o.price) + ' ' + (CURRENCY_ICONS[o.currency] || '') + '</span>' +
                 '<span class="buy-text">' + esc(o.text) + '</span></div>';
         }
-        var discounts = false;
-        for (var d = 0; d < offers.length; d++) {
-            if (offers[d].full) discounts = true;
-        }
-        buyMenuEl.className = 'buy-menu' + (discounts ? ' discounts' : '');
+        buyMenuEl.className = 'buy-menu';
         buyMenuEl.innerHTML = html;
         // Its right edge lines up with the Buy button's.
         try {

@@ -12,8 +12,8 @@ mod/                                  what ships, laid out as the game's res/ fo
     style_catalogue/
       core.py                         lifecycle, events, what Apply and Buy do
       styles_data.py                  the style list, from the game's item caches
-      shop.py                         offers on the customization screen; merges in the Store's
-      store.py                        offers in the Store and the bond store (web requests)
+      shop.py                         prices on the customization screen, from the game's client
+      store.py                        opens the game's built-in Store (an address, no requests)
       preview_screen.py               drives the game's style preview screen; builds the details
       preview.py                      fallback preview: dresses the garage tank directly
       heading.py                      the tank's heading shown over the preview screen
@@ -56,7 +56,7 @@ strings. The page reads no file of its own.
   It is set before the view is built, so it is there in the page's first
   callback, and it is sent again only if it ever differs.
 - `payload` is the state for the selected tank: which styles fit, which are
-  owned, which are rented, the offers, whether the Store's lists are in.
+  owned, which are rented, and the customization screen's prices.
   `applyState` in `app.js` lays it over the catalogue, so anything the state
   carries must not also be in `_CATALOGUE_KEYS`.
 - `detail` describes the style on the preview screen, including what the
@@ -105,24 +105,27 @@ wrong:
   garage is `subScope/subLayer/hangar/{root}` and everything else has its
   own. The hexagon subscribes to `onVisibleRouteChanged` to follow it.
 
-**Apply and Buy** never complete anything. Apply opens the customization
-screen with the style fitted. Buy opens that screen, or the product's page in
-the Store (`store.open_product`). The player confirms there.
+**Apply and Buy** never complete anything. Both open the customization screen
+with the style fitted or picked, and the player confirms there.
 
-**The Store.** `store.py` and `updates.py` are the only modules that make web
-requests, and `BigWorld.fetchURL` is the only way either of them does it: it
-returns at once and calls back later, so nothing the mod asks the network can
-hold up the garage. `store.py` takes
-the Store page's address from the client, reads `config.js` there for the
-server's address, signs in with the token the client gives its own Store page
-(`IWebController.getAccessTokenData`), and reads three product lists. `parse()`
-is a pure function from one list to offers, which makes it the easy part to
-test outside the game. Rules to keep:
+**The Store.** `store.py` builds the address of a page in the client's
+built-in Store and hands it to the client's own `showIngameShop()`. That is
+the whole module: no token, no sign-in, no request, no cache. The panel's
+Store button is the one caller.
 
-- Read only. Nothing in the mod may call a Store endpoint that buys.
-- The token is never logged, stored, or sent to any other host.
-- This interface is private and undocumented. Expect it to change, and fail
-  soft: without it the Shop tab still lists the customization screen's offers.
+Up to 0.1.7 it was a price lookup instead: it read `config.js` at the Store
+page's address for the server's address, signed in with the token the client
+gives its own Store page (`IWebController.getAccessTokenData`) and read three
+product lists. That was removed in 0.1.8, because the interface is not public
+and where the token travels cannot be stated for every region. Rules to keep:
+
+- **No module may make a request to the Store, signed in or not.** The only
+  network call in the mod is the GitHub version check in `updates.py`: one
+  `BigWorld.fetchURL` in the whole of `mod/`. Keep it that way:
+  `grep -rn fetchURL mod/`.
+- The mod never asks the client for a web access token.
+- Prices come from the game's client, through `shop.py`. A price the client
+  does not give is a price the panel does not show.
 
 ## Development install
 
@@ -546,7 +549,10 @@ development file.
 
 ## Publishing a release
 
-1. Set `MOD_VERSION` in `tools/build_wotmod.py`.
+1. Set `VERSION` in `mod/scripts/client/gui/mods/style_catalogue/__init__.py`,
+   which the build script reads. `WOT_VERSION` in `tools/build_wotmod.py` is
+   the client the build is made for; bump that only when the mod has been
+   tested on a newer one.
 2. Build:
 
    ```

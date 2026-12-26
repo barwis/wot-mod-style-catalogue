@@ -50,8 +50,6 @@ def stop():
     _unsubscribe_vehicle_changed()
     preview.clear_preview()
     preview_screen.stop()
-    store.set_listener(None)
-    store.stop()
     menu_button.destroy()
     if _is_in_lobby:
         ui_bridge.destroy()
@@ -183,27 +181,9 @@ def _deferred_init():
     BigWorld.logInfo('StyleCatalogue', 'Found %d styles.' % len(styles), '')
     ui_bridge.create(styles)
     menu_button.sync()
-    refresh_store(False)
     # A moment later than the rest: the message list is not up at once, and a
     # message pushed into it too early is lost.
     BigWorld.callback(3.0, greeting.show_once)
-
-
-def refresh_store(force):
-    """Read the Store's offers again when they are old (force: even when
-    they are fresh). The answer comes later, and the list is rebuilt with it."""
-    if not _is_in_lobby:
-        return
-    try:
-        store.set_listener(_on_store_loaded)
-        store.refresh(force)
-    except Exception as e:
-        BigWorld.logInfo('StyleCatalogue', 'Store refresh failed: %s' % e, '')
-
-
-def _on_store_loaded():
-    if _is_in_lobby:
-        refresh()
 
 
 def _on_battle_entered():
@@ -212,7 +192,6 @@ def _on_battle_entered():
     _left_for_battle = True
     _unsubscribe_vehicle_changed()
     preview_screen.stop()
-    store.stop()
     menu_button.destroy()
     if _is_in_lobby:
         ui_bridge.destroy()
@@ -292,16 +271,11 @@ def preview_style(style_id):
 def apply_style(style_id, which=0):
     """Apply button: the customization screen opens with the style fitted,
     and the player confirms it there. The panel steps out of the way.
-    A Buy button of a style sold in the Store opens its Store page instead."""
+
+    `which` is the row of the Buy list that was clicked. Every row leads to
+    the customization screen now that the mod reads no Store prices, so the
+    number is carried for the page's sake and changes nothing here."""
     if not _is_in_lobby or not style_id:
-        return
-    try:
-        product = preview_screen.store_offer(style_id, which)
-    except Exception as e:
-        BigWorld.logInfo('StyleCatalogue', 'Buy lookup failed for style %s: %s' % (style_id, e), '')
-        product = None
-    if product is not None:
-        _open_store(style_id, product)
         return
     try:
         launch = preview_screen.prepare_customization(style_id)
@@ -320,17 +294,20 @@ def apply_style(style_id, which=0):
         BigWorld.logInfo('StyleCatalogue', traceback.format_exc(), '')
 
 
-def _open_store(style_id, product):
-    """The panel and the preview close (back to the garage), then the game's
-    own Store opens on the product. Nothing is bought here."""
+def open_store(is_3d=False):
+    """The Store button: the panel closes (back to the garage) and the game's
+    own Store opens on its styles section. The mod reads nothing from it and
+    buys nothing; the Store is the game's own screen."""
+    if not _is_in_lobby:
+        return
     ui_bridge.set_panel_shown(False)
 
     def go():
         try:
-            store.open_product(product)
+            store.open_section(is_3d)
         except Exception as e:
             import traceback
-            BigWorld.logInfo('StyleCatalogue', 'Store page failed for style %s: %s' % (style_id, e), '')
+            BigWorld.logInfo('StyleCatalogue', 'Store page failed: %s' % e, '')
             BigWorld.logInfo('StyleCatalogue', traceback.format_exc(), '')
 
     BigWorld.callback(0.3, go)

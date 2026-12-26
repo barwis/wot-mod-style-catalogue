@@ -4,7 +4,7 @@ A garage mod for World of Tanks. It lists every style that fits the tank you
 have picked, in a panel on the right, and shows any of them on your tank with
 one click.
 
-[![Download](https://img.shields.io/badge/Download-0.1.7%20for%20WoT%202.4.2.2-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.7/style_catalogue_0.1.7_wot_2.4.2.2.zip)
+[![Download](https://img.shields.io/badge/Download-0.1.8%20for%20WoT%202.4.2.2-2ea44f?style=for-the-badge)](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.8/style_catalogue_0.1.8_wot_2.4.2.2.zip)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/barwis)
 
 In the garage, click the open-book hexagon next to the crew, vehicle and
@@ -26,11 +26,11 @@ the top:
 
 - **Owned tab.** The styles you own that fit this tank, ones made for that
   exact tank first.
-- **Shop tab.** Styles on sale that fit the tank and that you do not own, with
-  prices. It covers all three places the game sells styles: the customization
-  screen, the Store and the bond store. A style sold more than one way shows
-  every price, and Buy gives you a list to pick from. See
-  [docs/SHOPPING.md](docs/SHOPPING.md).
+- **Shop tab.** Styles the **customization screen** sells that fit the tank
+  and that you do not own, with their prices in gold and credits. Those are
+  the only prices the mod can read: it asks Wargaming's Store server nothing.
+  A button at the top opens the game's built-in Store, which sells styles of
+  its own and shows its own prices. See [docs/SHOPPING.md](docs/SHOPPING.md).
 - **Preview.** Click a style and the game's preview screen opens with it on
   your tank, along with its stats, concealment bonus and which tanks it suits.
 - **List or grid view.** The grid shows about three times as many at once.
@@ -38,11 +38,11 @@ the top:
   the list hides everything else. Stars survive a game update.
 - **Search** by name or description. A typo or two is fine.
 - **Apply** opens the customization screen with the style already on.
-- **Buy** opens whatever sells it.
+- **Buy** opens the customization screen with the style picked.
 - **A version check at login**, once, in the garage message list. It downloads
   nothing.
 
-![The Shop tab: styles on sale for the selected tank with their prices, and the list a style sold in several ways opens](docs/screenshot-catalogue-shop.jpg)
+![The Shop tab: styles the customization screen sells for the selected tank with their prices, and the list a style sold in two currencies opens](docs/screenshot-catalogue-shop.jpg)
 
 **The mod never buys or applies anything on its own.** Apply and Buy just open
 the game's screens. Nothing happens until you confirm it there. It only works
@@ -64,7 +64,7 @@ in the garage and does nothing in battle.
 1. Download from the
    [releases page](https://github.com/barwis/wot-mod-style-catalogue/releases):
    the **zip** for the mod plus OpenWG GameFace, or just the
-   [`.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.7/com.github.style_catalogue_0.1.7_wot_2.4.2.2.wotmod)
+   [`.wotmod`](https://github.com/barwis/wot-mod-style-catalogue/releases/download/v0.1.8/com.github.style_catalogue_0.1.8_wot_2.4.2.2.wotmod)
    if you already have OpenWG or do not want it.
 2. Copy the `.wotmod` file or files into `<game folder>/mods/<client version>/`,
    for example `World_of_Tanks_EU/mods/2.4.2.2/`.
@@ -83,38 +83,42 @@ To uninstall, delete the file and the folder
 | **Esc**, or the close button | Back to the garage |
 | Click a style | Shows it on the preview screen |
 | **Apply** (Owned tab) | Opens the customization screen with the style on |
-| **Buy** (Shop tab) | Opens whatever sells it, or a list if there are several |
+| **Buy** (Shop tab) | Opens the customization screen with the style picked |
+| **Open the Store** (Shop tab) | Opens the game's built-in Store on its styles section |
 
 Hover over any icon or price and it tells you what it is.
 
 ## What the mod reads and sends
 
-It reads your style list and balances from the game, and reads the Store's
-price lists from Wargaming's own Store server, signing in with the short-lived
-token the client gives its built-in Store page. It saves one small file with
-your favourites and view setting. Nothing goes anywhere except Wargaming's
-Store and a version check on GitHub.
+It reads your style list, your balances and the customization screen's prices
+from the game's own client, on your PC. It saves one small file with your
+favourites and view setting. **The only request it makes to anywhere is a
+version check on GitHub**, once per login.
 
-### The Store token
+### It does not talk to the Store
 
-The mod uses the client's own web access token for three read-only price
-lookups against Wargaming's in-game Store API. It never buys anything, never
-saves the token and never logs it. Buy opens the game's built-in Store, where
-you confirm the purchase yourself.
+The mod sends nothing to Wargaming's Store, holds no sign-in token, and shows
+no Store price. The Store button hands the client an address and the client
+opens its own built-in Store on it, the same way the game's own buttons do.
 
-Full detail, with line numbers for anyone reviewing the mod:
-[docs/PRIVACY.md](docs/PRIVACY.md).
+Up to 0.1.7 the mod did sign in to the Store's web interface with the
+short-lived token the client gives its own Store page, to read its price
+lists. That was removed in 0.1.8: the interface is not public and there is no
+way to tell a player, region by region, where that token travels. The cost is
+that the panel cannot price a style the Store alone sells.
+
+Full detail: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Status
 
-Version 0.1.7. Every release is in [CHANGELOG.md](CHANGELOG.md).
+Version 0.1.8. Every release is in [CHANGELOG.md](CHANGELOG.md).
 
 Tested on the EU client 2.4.2.2 at interface scale 1, at 1280x768, 1920x1080
 and 3440x1440. Not tested on NA or ASIA, on a client with no other mods, or at
 any other interface scale. The panel's text is English only.
 
-The mod leans on the client's internal code and on the Store's private web
-interface. Either can change in any update and break it.
+The mod leans on the client's internal code, which can change in any update
+and break it.
 
 ## Building
 

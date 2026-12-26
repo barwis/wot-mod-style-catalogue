@@ -4,9 +4,9 @@
 One HTTP GET, once per client run, answered later through a callback. The
 answer feeds the line `greeting.py` puts in the garage's message list.
 
-`BigWorld.fetchURL` is the client's own asynchronous fetch, the same call
-`store.py` makes against the Store's server: it returns at once and calls back
-when the answer arrives, so nothing here can hold up the garage.
+`BigWorld.fetchURL` is the client's own asynchronous fetch: it returns at
+once and calls back when the answer arrives, so nothing here can hold up the
+garage. This version check is the only request the mod makes.
 
 **It asks GitHub's API for the newest full release**, `/releases/latest`,
 which skips prereleases. That is deliberate: a prerelease is not something to

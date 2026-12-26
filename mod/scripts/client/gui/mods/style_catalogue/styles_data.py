@@ -265,8 +265,10 @@ def _build_from_descriptors(raw_styles, itemsCache=None):
         vehicles = _get_descriptor_vehicles(desc)
         style_item = gui_styles.get(int(intCD))
         is_for_current = _fits_vehicle(desc, style_item, current_vehicle)
-        # On sale (customization screen, Store, bond store), and the player
-        # has none.
+        # On sale on the customization screen, which is the only price the
+        # mod can read, and the player has none. A style sold only in the
+        # game's Store is not listed as on sale: the mod asks the Store
+        # nothing.
         offers = []
         if style_item is not None and not shop.is_owned(style_item):
             offers = shop.offers(style_item)

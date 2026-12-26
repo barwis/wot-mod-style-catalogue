@@ -35,7 +35,11 @@ it faster than a paragraph.
   hints, and `str` and `unicode` are not the same thing.
 - **The mod does not act for the player.** Nothing is bought and nothing is
   put on a tank except on one of the game's screens, with the player
-  confirming. No new Store call may spend anything.
+  confirming.
+- **The mod makes no request to the Store.** It holds no sign-in token and
+  reads no price from any server; the one network call in the whole mod is
+  the GitHub version check. A change that adds a Store request, or asks the
+  client for a web access token, will not be taken.
 - **Icons come from the game**, loaded at run time. The repo holds no game
   files and should not gain any.
 - **Every icon explains itself** on hover.
